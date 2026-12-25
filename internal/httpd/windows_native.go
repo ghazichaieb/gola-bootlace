@@ -250,21 +250,14 @@ func (s *Server) NativeBootFile(mac string, efi bool) (string, bool) {
 	return "", false
 }
 
-// AnswerHTTPBoot says whether a PC that uses the HTTP boot entry of its firmware is started: not when its menu has just let it go to its own disk (see leaveWindow). It also says, in
+// AnswerHTTPBoot lists a PC as NoteDHCP does, and says whether a PC that uses the HTTP boot entry of its firmware is started: not when its menu has just let it go to its own disk (see leaveWindow). It also says, in
 // the log and in the list of PCs, when the PC has a "native" rule: Windows' own boot manager reads its files by TFTP only, so the rule waits (it is not used up) and the PC gets the menu.
 func (s *Server) AnswerHTTPBoot(mac string) bool {
 	m, ok := config.NormalizeMAC(mac)
 	if !ok {
 		return true
 	}
-	s.clientsMu.Lock()
-	c := s.clients[m]
-	left := c != nil && s.now().Sub(c.leftAt) < leaveWindow
-	if c != nil && !left {
-		c.usedHTTP = true
-	}
-	s.clientsMu.Unlock()
-	if left {
+	if s.noteStart(m, true, false, true) {
 		s.logf("%s: it was let go to its own disk, so its HTTP boot entry starts nothing now", m)
 		return false
 	}
@@ -281,12 +274,16 @@ func (s *Server) AnswerHTTPBoot(mac string) bool {
 	return true
 }
 
-// NoteDHCP lists a PC that asked for a boot file, even when it never gets as far as the menu.
+// NoteDHCP lists a PC that asked for a boot file through PXE, even when it never gets as far as the menu.
 func (s *Server) NoteDHCP(mac string, efi, ipxe bool) {
-	m, ok := config.NormalizeMAC(mac)
-	if !ok {
-		return
+	if m, ok := config.NormalizeMAC(mac); ok {
+		s.noteStart(m, efi, ipxe, false)
 	}
+}
+
+// noteStart notes that a PC asked for a boot file, through PXE or (http) through the HTTP boot of its firmware. It says whether that request only follows the PC's leaving for its own disk
+// (see leaveWindow); a request through PXE is a new start.
+func (s *Server) noteStart(m string, efi, ipxe, http bool) (leaving bool) {
 	now := s.now()
 	s.clientsMu.Lock()
 	defer s.clientsMu.Unlock()
@@ -296,8 +293,11 @@ func (s *Server) NoteDHCP(mac string, efi, ipxe bool) {
 		c.LastAction = "asked for a boot file"
 	}
 	c.LastSeen = now
+	if http && now.Sub(c.leftAt) < leaveWindow {
+		return true
+	}
 	if !ipxe {
-		c.usedHTTP = false // (AnswerHTTPBoot, asked after this, sets it)
+		c.usedHTTP, c.leftAt = http, time.Time{}
 	}
 	if ipxe {
 		c.shimDone = time.Time{} // it runs iPXE now (Secure Boot is off or fixed): no refusal to answer
@@ -310,4 +310,5 @@ func (s *Server) NoteDHCP(mac string, efi, ipxe bool) {
 		}
 	}
 	s.changed()
+	return false
 }

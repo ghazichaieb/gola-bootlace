@@ -107,7 +107,7 @@ type Boot struct {
 	// Shim may name a Microsoft-signed shim as the boot file of a 64-bit UEFI PC that has UEFI Secure Boot on (and so refuses the unsigned iPXE): the shim then fetches the
 	// iPXE that is signed with the owner's own key (grubx64.efi, next to it) by TFTP. It is asked after Handoff, and only for a PC that does not run iPXE yet. nil: not offered.
 	Shim func(mac string) (string, bool)
-	// Seen is told of every PXE client that asks (not of the program's own check, CheckMAC), so that the web interface can list a PC that never gets as far as a menu (Secure Boot refusing iPXE).
+	// Seen is told of every PXE client that asks (HTTP boot clients: see AnswerHTTP; not of the program's own check, CheckMAC), so that the web interface can list a PC that never gets as far as a menu (Secure Boot refusing iPXE).
 	Seen func(mac string, efi, ipxe bool)
 	// LoaderAddress gives the address of a PC that was sent to FreeBSD's loader. The loader makes a DHCP request of its own (with a vendor class of PXEClient but no
 	// architecture, which a PC's firmware always sends) and needs an address and this server's name in one answer, which a proxy answer does not have.
@@ -117,7 +117,7 @@ type Boot struct {
 	// HTTPBase, when set (http://<server>:<port>), is where a UEFI HTTP boot client is told to fetch the boot loader: <HTTPBase>/ipxe/<the file for its architecture>, or
 	// <HTTPBase>/<the file Shim names>. Empty answers no HTTP boot client.
 	HTTPBase string
-	// AnswerHTTP says whether the UEFI HTTP boot client with this MAC address gets a boot loader; it is asked after Seen. When it does not, it is told an address that does not exist: the
+	// AnswerHTTP is told of every UEFI HTTP boot client, in place of Seen, and says whether it gets a boot loader. When it does not, it is told an address that does not exist: the
 	// firmware goes on to its next entry at once, while silence would make it ask again for a minute. nil: every one gets it.
 	AnswerHTTP func(mac string) bool
 }
@@ -179,9 +179,6 @@ func (b Boot) httpReply(req *Packet) (*Packet, bool) {
 	file, ok := b.Files[a]
 	if !ok || a == ArchBIOS {
 		return nil, false
-	}
-	if b.Seen != nil {
-		b.Seen(req.MAC().String(), true, false)
 	}
 	url := b.HTTPBase + "/ipxe/" + file
 	if b.AnswerHTTP != nil && !b.AnswerHTTP(req.MAC().String()) {

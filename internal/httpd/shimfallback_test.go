@@ -208,16 +208,22 @@ func TestAPCThatLeftForItsDiskIsNotGivenTheMenuAgainThroughHTTPBoot(t *testing.T
 	if got := listed(s, pcMAC).LastAction; got != "went on to its own disk" {
 		t.Errorf("the row says %q", got)
 	}
-	s.NoteDHCP(pcMAC, true, false)
-	if s.AnswerHTTPBoot(pcMAC) {
-		t.Error("the menu would come a second time")
+	for range 2 { // (a discover and a request)
+		if s.AnswerHTTPBoot(pcMAC) {
+			t.Error("the menu would come a second time")
+		}
 	}
 	clk.advance(leaveWindow)
 	if !s.AnswerHTTPBoot(pcMAC) {
 		t.Error("a later start through HTTP is a new start")
 	}
-	leave() // a PC that starts through HTTP only, leaves, and is started again at once
 	s.NoteDHCP(pcMAC, true, false)
+	leave()
+	s.NoteDHCP(pcMAC, true, false) // started again at once, and PXE given up for HTTP
+	if !s.AnswerHTTPBoot(pcMAC) {
+		t.Error("a request through PXE is a new start")
+	}
+	leave() // a PC that starts through HTTP only, leaves, and is started again at once
 	if !s.AnswerHTTPBoot(pcMAC) {
 		t.Error("a PC that uses HTTP boot only must be answered")
 	}
