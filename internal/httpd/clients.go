@@ -190,7 +190,7 @@ func (s *Server) setAction(mac, action string) {
 	}
 }
 
-// leaveWindow is how long after a PC was let go to its own disk the HTTP boot of the same card is not answered: its firmware tries the entries of its boot order one after the other,
+// leaveWindow is how long after a PC was let go to its own disk the HTTP boot of the same card starts nothing: its firmware tries the entries of its boot order one after the other,
 // and would bring the menu a second time.
 const leaveWindow = 90 * time.Second
 

@@ -117,7 +117,8 @@ type Boot struct {
 	// HTTPBase, when set (http://<server>:<port>), is where a UEFI HTTP boot client is told to fetch the boot loader: <HTTPBase>/ipxe/<the file for its architecture>, or
 	// <HTTPBase>/<the file Shim names>. Empty answers no HTTP boot client.
 	HTTPBase string
-	// AnswerHTTP says whether the UEFI HTTP boot client with this MAC address is answered; it is asked after Seen. nil: every one is.
+	// AnswerHTTP says whether the UEFI HTTP boot client with this MAC address gets a boot loader; it is asked after Seen. When it does not, it is told an address that does not exist: the
+	// firmware goes on to its next entry at once, while silence would make it ask again for a minute. nil: every one gets it.
 	AnswerHTTP func(mac string) bool
 }
 
@@ -182,11 +183,10 @@ func (b Boot) httpReply(req *Packet) (*Packet, bool) {
 	if b.Seen != nil {
 		b.Seen(req.MAC().String(), true, false)
 	}
-	if b.AnswerHTTP != nil && !b.AnswerHTTP(req.MAC().String()) {
-		return nil, false
-	}
 	url := b.HTTPBase + "/ipxe/" + file
-	if f, ok := b.shim(req, a); ok { // the shim takes its second stage from the same web folder
+	if b.AnswerHTTP != nil && !b.AnswerHTTP(req.MAC().String()) {
+		url = b.HTTPBase + "/ipxe/none.efi"
+	} else if f, ok := b.shim(req, a); ok { // the shim takes its second stage from the same web folder
 		url = b.HTTPBase + "/" + f
 	}
 	kind := byte(Offer)

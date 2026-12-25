@@ -135,9 +135,8 @@ func TestAnHttpBootClientIsSentToTheShimByItsWebAddressWhenTheRouteIsForIt(t *te
 			t.Errorf("asked for %q", seen)
 		}
 	}
-	if answered = false; true {
-		if _, ok := b.Reply(httpBootRequest(Discover, 16)); ok {
-			t.Error("a PC that is not to be answered was")
-		}
+	answered = false
+	if reply, ok := b.Reply(httpBootRequest(Discover, 16)); !ok || reply.File != "http://192.168.1.10:8080/ipxe/none.efi" {
+		t.Errorf("a PC that is not to be started is sent to an address that does not exist: %v %v", ok, reply)
 	}
 }

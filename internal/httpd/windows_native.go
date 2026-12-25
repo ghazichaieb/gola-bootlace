@@ -250,7 +250,7 @@ func (s *Server) NativeBootFile(mac string, efi bool) (string, bool) {
 	return "", false
 }
 
-// AnswerHTTPBoot says whether a PC that uses the HTTP boot entry of its firmware is answered: not when its menu has just let it go to its own disk (see leaveWindow). It also says, in
+// AnswerHTTPBoot says whether a PC that uses the HTTP boot entry of its firmware is started: not when its menu has just let it go to its own disk (see leaveWindow). It also says, in
 // the log and in the list of PCs, when the PC has a "native" rule: Windows' own boot manager reads its files by TFTP only, so the rule waits (it is not used up) and the PC gets the menu.
 func (s *Server) AnswerHTTPBoot(mac string) bool {
 	m, ok := config.NormalizeMAC(mac)
@@ -265,7 +265,7 @@ func (s *Server) AnswerHTTPBoot(mac string) bool {
 	}
 	s.clientsMu.Unlock()
 	if left {
-		s.logf("%s: it was let go to its own disk, so its HTTP boot entry is not answered now", m)
+		s.logf("%s: it was let go to its own disk, so its HTTP boot entry starts nothing now", m)
 		return false
 	}
 	if s.Config == nil {
