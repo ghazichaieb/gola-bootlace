@@ -246,3 +246,37 @@ func TestTheXmlTemplatesAreWellFormed(t *testing.T) {
 		}
 	}
 }
+
+func TestAnEmptyAnswerFileIsRefused(t *testing.T) {
+	r := newRig(t)
+	r.login()
+	if code, out := r.do("POST", "/api/answers", map[string]any{"name": "a", "kind": "preseed", "content": " \n"}, nil); code != 400 || !strings.Contains(out["error"].(string), "empty") {
+		t.Fatalf("%d %v", code, out)
+	}
+	_, out := r.do("POST", "/api/answers", map[string]any{"name": "a", "kind": "preseed", "content": "d-i clock-setup/utc boolean true"}, nil)
+	id := out["id"].(string)
+	if code, out := r.do("PUT", "/api/answers/"+id, map[string]any{"content": ""}, nil); code != 400 {
+		t.Fatalf("%d %v", code, out)
+	}
+	if got := r.store.Get().Answers[id].Content; got == "" {
+		t.Fatal("the file was emptied")
+	}
+}
+
+func TestAPlaceholderLeftInATemplateIsPointedOut(t *testing.T) {
+	r := newRig(t)
+	r.login()
+	text := "# first line\nrootpw --iscrypted PUT-A-PASSWORD-HASH-HERE\n"
+	_, out := r.do("POST", "/api/answers", map[string]any{"name": "a", "kind": "kickstart", "content": text}, nil)
+	if got := out["unfinished"].([]any); len(got) != 1 || got[0] != float64(2) {
+		t.Fatalf("created: %v", out)
+	}
+	_, list := r.do("GET", "/api/answers", nil, nil)
+	if got := list["answers"].([]any)[0].(map[string]any)["unfinished"].([]any); len(got) != 1 {
+		t.Fatalf("list: %v", list)
+	}
+	_, out = r.do("PUT", "/api/answers/"+out["id"].(string), map[string]any{"content": strings.Replace(text, "PUT-A-PASSWORD-HASH-HERE", "$6$salt$abc", 1)}, nil)
+	if got := out["unfinished"].([]any); len(got) != 0 {
+		t.Fatalf("finished: %v", out)
+	}
+}

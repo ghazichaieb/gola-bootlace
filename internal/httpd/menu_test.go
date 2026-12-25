@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/ghazichaieb/gola-bootlace/internal/dhcp"
 	"github.com/ghazichaieb/gola-bootlace/internal/isos"
 )
 
@@ -120,6 +121,7 @@ func TestThePcListSurvivesARestartAndOldPcsAreForgotten(t *testing.T) {
 	get(t, ts.URL+"/menu?mac=aa:bb:cc:dd:ee:11", nil)
 	s.clientsMu.Lock()
 	s.clients["aa:bb:cc:dd:ee:10"].LastSeen = time.Now().AddDate(0, 0, -40)
+	s.clients[dhcp.CheckMAC.String()] = &Client{MAC: dhcp.CheckMAC.String(), LastSeen: time.Now()} // an older version listed the program's own check: it is dropped when the list is read
 	s.clientsMu.Unlock()
 	s.FlushClients()
 

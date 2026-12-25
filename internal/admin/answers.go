@@ -15,6 +15,7 @@ import (
 
 // answerTemplates are starting points, one per kind. Each one erases a disk: the first lines of every file say so, and the passwords in them have to be changed.
 var answerTemplates = map[string]string{
+	"unattend": unattendTemplate,
 	"preseed": `# Debian preseed: an unattended install. IT ERASES THE DISK of every PC that starts with it. Put a password HASH in the line below first (mkpasswd -m sha-512):
 # anyone on the network can read this file, so never type a plain password into it. Until then nobody can sign in with a password.
 # The words hostname, name, mac, mac-dash, ip and serial between double curly braces are replaced for the PC that asks (hostname: the name given on the PCs page, or pc- and the end of its address).
@@ -137,17 +138,17 @@ func (a *Admin) answersList(w http.ResponseWriter, _ *http.Request) {
 		Title string `json:"title"`
 	}
 	type entry struct {
-		ID    string   `json:"id"`
-		Name  string   `json:"name"`
-		Kind  string   `json:"kind"`
-		Size  int      `json:"size"`
-		ISOs  []used   `json:"isos"`
-		PCs   []used   `json:"pcs"`
-		Plain []string `json:"plain"` // lines that hold a password in plain text (issue #60)
+		ID   string `json:"id"`
+		Name string `json:"name"`
+		Kind string `json:"kind"`
+		Size int    `json:"size"`
+		ISOs []used `json:"isos"`
+		PCs  []used `json:"pcs"`
+		answerNotes
 	}
 	list := []entry{}
 	for id, f := range c.Answers {
-		e := entry{ID: id, Name: f.Name, Kind: f.Kind, Size: len(f.Content), ISOs: []used{}, PCs: []used{}, Plain: plainWarnings(f)}
+		e := entry{ID: id, Name: f.Name, Kind: f.Kind, Size: len(f.Content), ISOs: []used{}, PCs: []used{}, answerNotes: notesOf(f)}
 		for iso, aid := range c.ISOAnswers {
 			if aid == id {
 				title := titles[iso]
@@ -218,6 +219,10 @@ func (a *Admin) answerCreate(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &in) {
 		return
 	}
+	if strings.TrimSpace(in.Content) == "" {
+		fail(w, http.StatusBadRequest, errEmptyAnswer.Error())
+		return
+	}
 	id, err := newAnswerID()
 	if err != nil {
 		fail(w, http.StatusInternalServerError, err.Error())
@@ -237,7 +242,7 @@ func (a *Admin) answerCreate(w http.ResponseWriter, r *http.Request) {
 	if a.o.Logf != nil {
 		a.o.Logf("web interface: answer file %q (%s) created", strings.TrimSpace(in.Name), in.Kind)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "id": id, "warnings": plainWarnings(a.o.Store.Get().Answers[id])})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "id": id, "warnings": plainWarnings(a.o.Store.Get().Answers[id]), "unfinished": config.Unfinished(in.Content)})
 }
 
 // answerUpdate changes the name, the kind or the text. A text that was shown masked and saved as it is keeps the old values; a line that still shows the mask after that is refused,
@@ -265,6 +270,9 @@ func (a *Admin) answerUpdate(w http.ResponseWriter, r *http.Request) {
 			f.Kind = *in.Kind
 		}
 		if in.Content != nil {
+			if strings.TrimSpace(*in.Content) == "" {
+				return errEmptyAnswer
+			}
 			text := config.RestoreMasked(f.Content, *in.Content)
 			if strings.Contains(text, config.Masked) && !strings.Contains(f.Content, config.Masked) {
 				return errMaskedLine
@@ -287,7 +295,8 @@ func (a *Admin) answerUpdate(w http.ResponseWriter, r *http.Request) {
 	if a.o.Logf != nil {
 		a.o.Logf("web interface: answer file %q changed", name)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "warnings": plainWarnings(a.o.Store.Get().Answers[id])})
+	saved := a.o.Store.Get().Answers[id]
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "warnings": plainWarnings(saved), "unfinished": config.Unfinished(saved.Content)})
 }
 
 func (a *Admin) answerDelete(w http.ResponseWriter, r *http.Request) {
@@ -321,8 +330,9 @@ type answerError string
 func (e answerError) Error() string { return string(e) }
 
 const (
-	errNoAnswer   = answerError("no such answer file")
-	errMaskedLine = answerError("a line still shows ******** in place of a value that is not in the file: type the real value, or leave the line as it was shown")
+	errNoAnswer    = answerError("no such answer file")
+	errMaskedLine  = answerError("a line still shows ******** in place of a value that is not in the file: type the real value, or leave the line as it was shown")
+	errEmptyAnswer = answerError("the file is empty: fill in a template or paste your own")
 )
 
 // pcAnswer sets the answer file one PC gets: a file's id, "none" to keep every file away from it although its ISO has one, or empty to follow the ISO. Nothing else of the PC's
@@ -361,6 +371,16 @@ func (a *Admin) pcAnswer(w http.ResponseWriter, r *http.Request) {
 		a.o.Logf("web interface: answer file of %s: %s", mac, in.Answer)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "warnings": plainWarnings(a.o.Store.Get().Answers[in.Answer])})
+}
+
+// answerNotes is what the page warns about in one answer file.
+type answerNotes struct {
+	Plain      []string `json:"plain"`      // lines that hold a password in plain text (issue #60)
+	Unfinished []int    `json:"unfinished"` // lines where a placeholder of the template was left (issue #100)
+}
+
+func notesOf(f config.AnswerFile) answerNotes {
+	return answerNotes{Plain: plainWarnings(f), Unfinished: config.Unfinished(f.Content)}
 }
 
 // plainWarnings says, line by line, where an answer file holds a password in plain text. The address of an answer file works without a login: any host of the network that

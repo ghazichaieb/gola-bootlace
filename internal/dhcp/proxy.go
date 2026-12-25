@@ -3,6 +3,7 @@
 package dhcp
 
 import (
+	"bytes"
 	"fmt"
 	"net"
 	"strings"
@@ -92,6 +93,10 @@ func IsIPXE(p *Packet) bool {
 	return strings.Contains(string(p.Opts[OptUserClass]), "iPXE")
 }
 
+// CheckMAC is the hardware address in the question that this program itself sends to find other servers (package pxecheck): one of the range reserved for local use, so that it
+// is never a real card's. It is answered like any other, so that the check hears this server too, but it is not a PC (see Boot.Seen).
+var CheckMAC = net.HardwareAddr{0x02, 0x42, 0x42, 0x42, 0x42, 0x42}
+
 // Boot says what to tell PXE clients.
 type Boot struct {
 	ServerIP net.IP          // this server, as the client reaches it
@@ -102,7 +107,7 @@ type Boot struct {
 	// Shim may name a Microsoft-signed shim as the boot file of a 64-bit UEFI PC that has UEFI Secure Boot on (and so refuses the unsigned iPXE): the shim then fetches the
 	// iPXE that is signed with the owner's own key (grubx64.efi, next to it) by TFTP. It is asked after Handoff, and only for a PC that does not run iPXE yet. nil: not offered.
 	Shim func(mac string) (string, bool)
-	// Seen is told of every PXE client that asks, so that the web interface can list a PC that never gets as far as a menu (Secure Boot refusing iPXE).
+	// Seen is told of every PXE client that asks (not of the program's own check, CheckMAC), so that the web interface can list a PC that never gets as far as a menu (Secure Boot refusing iPXE).
 	Seen func(mac string, efi, ipxe bool)
 	// LoaderAddress gives the address of a PC that was sent to FreeBSD's loader. The loader makes a DHCP request of its own (with a vendor class of PXEClient but no
 	// architecture, which a PC's firmware always sends) and needs an address and this server's name in one answer, which a proxy answer does not have.
@@ -128,7 +133,7 @@ func (b Boot) Reply(req *Packet) (*Packet, bool) {
 		}
 	}
 	file := b.Script
-	if b.Seen != nil {
+	if b.Seen != nil && !bytes.Equal(req.MAC(), CheckMAC) {
 		b.Seen(req.MAC().String(), ClientArch(req).Canonical() != ArchBIOS, IsIPXE(req))
 	}
 	if !IsIPXE(req) {

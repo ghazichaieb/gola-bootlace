@@ -140,18 +140,15 @@ func Scan(ctx context.Context, o Options) (Result, error) {
 	return res, nil
 }
 
-// mac is the hardware address the question carries: one of the range reserved for local use, so that it is never a real card's.
-var mac = [6]byte{0x02, 0x42, 0x42, 0x42, 0x42, 0x42}
-
 // discover is the DHCP discover of a UEFI x64 PC's firmware that wants to network boot.
 func discover(xid uint32) []byte {
 	p := &dhcp.Packet{Op: 1, HType: 1, HLen: 6, XID: xid, Flags: 0x8000, CIAddr: net.IPv4zero, YIAddr: net.IPv4zero, SIAddr: net.IPv4zero, GIAddr: net.IPv4zero, Opts: map[byte][]byte{}}
-	copy(p.CHAddr[:], mac[:])
+	copy(p.CHAddr[:], dhcp.CheckMAC)
 	p.Opts[dhcp.OptMessageType] = []byte{dhcp.Discover}
 	p.Opts[dhcp.OptVendorClass] = []byte("PXEClient:Arch:00007:UNDI:003016")
 	p.Opts[dhcp.OptClientArch] = []byte{0, 7}
 	p.Opts[55] = []byte{1, 3, 6, 15, 43, 54, 60, 66, 67, 97}
-	p.Opts[61] = append([]byte{1}, mac[:]...)
+	p.Opts[61] = append([]byte{1}, dhcp.CheckMAC...)
 	p.Opts[77] = []byte("Bootlace-check")
 	return p.Marshal()
 }

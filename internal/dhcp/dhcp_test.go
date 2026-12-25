@@ -270,3 +270,23 @@ func TestAHandoffInProgressWinsOverTheShim(t *testing.T) {
 		t.Fatalf("a native start (Windows' own signed boot manager) is not sent through the shim: %q", reply.File)
 	}
 }
+
+// The program's own question (package pxecheck) is answered, so that the check hears this server, but it is not reported as a PC.
+func TestTheProgramsOwnCheckIsAnsweredButIsNotAPC(t *testing.T) {
+	var seen []string
+	b := boot()
+	b.Seen = func(mac string, _, _ bool) { seen = append(seen, mac) }
+	for _, mac := range []net.HardwareAddr{CheckMAC, {0x00, 0x15, 0x5d, 0x08, 0x02, 0x2d}} {
+		req, err := Parse(pxeRequest(Discover, 7, ""))
+		if err != nil {
+			t.Fatal(err)
+		}
+		copy(req.CHAddr[:], mac)
+		if _, ok := b.Reply(req); !ok {
+			t.Fatalf("%s got no answer", mac)
+		}
+	}
+	if len(seen) != 1 || seen[0] != "00:15:5d:08:02:2d" {
+		t.Fatalf("seen: %v", seen)
+	}
+}

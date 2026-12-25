@@ -319,3 +319,26 @@ test('the ISOs page links the folder of each ISO to the Library page', () => {
   assert.equal(f.run('isoPathHTML("a.iso")'), 'a.iso');
   assert.equal(f.run('isoPathHTML("linux/deb/<a>.iso")'), '<a href="#library/linux/deb" data-open="linux/deb">linux/deb/</a>&lt;a&gt;.iso');
 });
+test('a button is locked while its work goes on, and free again after a failure', async () => {
+  const f = fixture();
+  f.run('globalThis.b={disabled:false,setAttribute(){},removeAttribute(){}}; globalThis.runs=0; globalThis.press=busy(b,async()=>{runs++;await new Promise((_,no)=>{globalThis.failIt=no;});})');
+  const first = f.run('press()');
+  assert.equal(f.run('b.disabled'), true);
+  await f.run('press()');
+  assert.equal(f.run('runs'), 1, 'the second press does nothing');
+  f.run('failIt(new Error("slow server"))');
+  await assert.rejects(first, /slow server/);
+  assert.equal(f.run('b.disabled'), false);
+});
+test('a message of the server starts like a sentence, a file name stays as it is', () => {
+  const f = fixture();
+  assert.equal(f.run('sentence("the current password is wrong")'), 'The current password is wrong');
+  assert.equal(f.run('sentence("win11.iso is still being copied")'), 'win11.iso is still being copied');
+  assert.equal(f.run('sentence("")'), '');
+});
+test('a missing password and a plain password of an answer file are both pointed out', () => {
+  const f = fixture();
+  assert.equal(f.run('answerNote({plain:[],unfinished:[]})'), '');
+  assert.match(f.run('answerNote({plain:[],unfinished:[17]})'), /password is still missing<\/b> \(line 17\)/);
+  assert.match(f.run('answerNote({plain:["line 3: rootpw"],unfinished:[]})'), /plain text<\/b> \(line 3: rootpw\)/);
+});

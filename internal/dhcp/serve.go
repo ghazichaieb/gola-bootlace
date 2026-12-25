@@ -27,9 +27,10 @@ func Serve(conn *net.UDPConn, r Responder, logf func(format string, args ...any)
 
 // ServeFiltered is Serve that does not answer a source address that allow refuses (nil: every address is answered).
 func ServeFiltered(conn *net.UDPConn, r Responder, logf func(format string, args ...any), allow func(net.Addr) bool) error {
+	reportCard(conn)
 	buf := make([]byte, 1500)
 	for {
-		n, src, err := conn.ReadFromUDP(buf)
+		n, src, card, err := readFrom(conn, buf)
 		if err != nil {
 			if errors.Is(err, net.ErrClosed) {
 				return nil
@@ -49,10 +50,12 @@ func ServeFiltered(conn *net.UDPConn, r Responder, logf func(format string, args
 		}
 		dst := replyAddr(req, src)
 		send := func() {
-			if _, err := conn.WriteToUDP(reply.Marshal(), dst); err != nil && logf != nil {
+			err := writeTo(conn, reply.Marshal(), dst, card)
+			switch {
+			case logf == nil:
+			case err != nil:
 				logf("dhcp: cannot answer %s: %v", req.MAC(), err)
-			}
-			if logf != nil {
+			default:
 				logf("dhcp: %s %s from %s answered with %q to %s%s", typeName(req.MessageType()), req.MAC(), src.IP, reply.File, dst.IP, heldBack(r, req))
 			}
 		}

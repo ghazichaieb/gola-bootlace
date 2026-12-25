@@ -153,7 +153,7 @@ test('choosing every PC asks first; going back to the marked ones and the other 
   assert.equal(r3.asked.length, 0);
   r3.requests[0].resolve({error: 'the mode is set by the command line'}, 409);
   await q;
-  assert.deepEqual(r3.notices, ['!the mode is set by the command line']);
+  assert.deepEqual(r3.notices, ['!The mode is set by the command line']);
   assert.equal(r3.refreshed, 1, 'the radio goes back to what is true');
 });
 

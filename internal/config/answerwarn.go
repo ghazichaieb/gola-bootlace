@@ -28,6 +28,20 @@ var (
 	yastEncoded  = regexp.MustCompile(`(?i)<encrypted[^>]*>\s*true\s*</encrypted>`)
 )
 
+// placeholder is what the templates put where a password hash has to go.
+var placeholder = regexp.MustCompile(`PUT-A-[A-Z-]+-HERE`)
+
+// Unfinished lists the lines (1 for the first) where a placeholder of a template was left: the installation would end with an account that nobody can log in to.
+func Unfinished(text string) []int {
+	out := []int{}
+	for i, l := range strings.Split(text, "\n") {
+		if placeholder.MatchString(l) {
+			out = append(out, i+1)
+		}
+	}
+	return out
+}
+
 // isHash says whether a value is a password hash in the crypt format ($1$, $5$, $6$, $y$, $2b$ ...) or a placeholder of the templates.
 func isHash(v string) bool {
 	v = strings.Trim(strings.TrimSpace(v), `'"`)

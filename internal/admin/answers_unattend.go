@@ -2,8 +2,7 @@
 // Copyright (c) 2026 Gola Services SUARL. Licensed under GPL-3.0-or-later; see LICENSE and ADDITIONAL-TERMS.md.
 package admin
 
-func init() {
-	answerTemplates["unattend"] = `<?xml version="1.0" encoding="utf-8"?>
+const unattendTemplate = `<?xml version="1.0" encoding="utf-8"?>
 <!-- Windows autounattend.xml: an unattended install. IT ERASES DISK 0 of every PC that starts with it. Windows keeps a password in this kind of file as plain text (base64 is no
      protection) and anyone on the network can read it, so this template creates no account: Windows asks for the user's name and password at its first start. See the example
      of an account at the end if you accept that.
@@ -119,4 +118,3 @@ func init() {
   </settings>
 </unattend>
 `
-}

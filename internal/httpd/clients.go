@@ -16,6 +16,7 @@ import (
 
 	"github.com/ghazichaieb/gola-bootlace/internal/access"
 	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/ghazichaieb/gola-bootlace/internal/dhcp"
 )
 
 // Client is one PC that asked for a menu. iPXE sends what it knows about itself with the request.
@@ -402,7 +403,7 @@ func (s *Server) LoadClients() error {
 	defer s.clientsMu.Unlock()
 	s.clients = map[string]*Client{}
 	for i := range list {
-		if list[i].MAC != "" {
+		if list[i].MAC != "" && list[i].MAC != dhcp.CheckMAC.String() { // (0.5.1 and older listed the program's own check as a PC)
 			s.clients[list[i].MAC] = &list[i]
 		}
 	}

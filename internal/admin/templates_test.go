@@ -9,6 +9,15 @@ import (
 
 // The templates are what a person starts from: they take a password HASH (a file is readable by anyone on the network, so a plain password must not be what they invite), and the
 // line that holds it is masked on the page.
+// Every kind has a template, on every system this program is built for. (The Windows one was once in a file named answers_windows.go, which Go leaves out of the Linux builds.)
+func TestEveryKindOfAnswerFileHasATemplate(t *testing.T) {
+	for _, k := range config.AnswerKinds {
+		if strings.TrimSpace(answerTemplates[k.ID]) == "" {
+			t.Errorf("%s has no template", k.ID)
+		}
+	}
+}
+
 func TestTheTemplatesAskForPasswordHashesAndTheirPasswordLinesAreMasked(t *testing.T) {
 	for kind, text := range answerTemplates {
 		if _, ok := config.AnswerKindOf(kind); !ok {

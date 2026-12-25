@@ -51,8 +51,8 @@ You get:
 4. **On the PC you want to install**: switch it on and choose **boot from network** (often F12, F11 or Esc at the start; or set the boot order). It gets a boot screen with the
    Bootlace logo and a menu of your ISOs.
 5. **Choose one with the arrow keys and Enter.** It starts. Install as you always would.
-6. **After the installation, the PC restarts** and asks the network again, and the menu waits for a choice. Pick **"Boot from this PC's own disk"**, or start the server with
-   `-menu-local -menu-timeout 5`, which does it by itself after five seconds (or give one PC a rule on the management page).
+6. **After the installation, the PC restarts** and asks the network again. Leave the menu: after 20 seconds the PC goes on from its own disk. The **Menu** page sets another time or
+   another choice, and the **PCs** page can send one PC to its own disk at once.
 
 That is all. Stop the program and nothing is left on the PCs.
 
