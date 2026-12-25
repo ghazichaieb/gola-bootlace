@@ -243,3 +243,25 @@ func TestCountsIncludeTheBootEntrySettings(t *testing.T) {
 		t.Fatalf("an empty config counts %d", got)
 	}
 }
+
+// A backup without secrets has no answer files: the ones of this server stay, attached to the same ISOs and PCs.
+func TestABackupWithoutSecretsLeavesTheAnswerFilesAlone(t *testing.T) {
+	const id, iso, mac = "0123456789abcdef", "0123456789", "aa:bb:cc:dd:ee:01"
+	current := config.Config{
+		Answers:    map[string]config.AnswerFile{id: {Name: "Shop PCs", Kind: "preseed", Content: "d-i clock-setup/utc boolean true"}},
+		ISOAnswers: map[string]string{iso: id},
+		PCOptions:  map[string]config.PCOptions{mac: {Answer: id}},
+	}
+	for _, in := range []config.Config{{}, {PCOptions: map[string]config.PCOptions{mac: {Args: "quiet"}}}} {
+		got := Merge(current, &Contents{Config: in})
+		if len(got.Answers) != 1 || got.ISOAnswers[iso] != id || got.PCOptions[mac].Answer != id || got.PCOptions[mac].Args != in.PCOptions[mac].Args {
+			t.Fatalf("without secrets: %+v", got)
+		}
+	}
+	if got := Merge(current, &Contents{Manifest: Manifest{Secrets: true}}); len(got.Answers) != 0 || len(got.PCOptions) != 0 {
+		t.Fatalf("a backup with secrets replaces everything: %+v", got)
+	}
+	if n := CountsOf(current, 0).Answers; n != 1 {
+		t.Fatalf("%d answer files counted", n)
+	}
+}

@@ -299,12 +299,15 @@ func (s *Server) Rescan() {
 // Started is when the server started.
 func (s *Server) StartedAt() time.Time { return s.started }
 
+// isOwnCheck says whether a saved PC is the program's own check for other servers, which 0.5.1 and older put in the list.
+func isOwnCheck(mac string) bool { return mac == dhcp.CheckMAC.String() }
+
 // ReplaceClients replaces the list of PCs (a restored backup).
 func (s *Server) ReplaceClients(list []Client) {
 	s.clientsMu.Lock()
 	s.clients = map[string]*Client{}
 	for i := range list {
-		if mac, ok := config.NormalizeMAC(list[i].MAC); ok && len(s.clients) < maxClients {
+		if mac, ok := config.NormalizeMAC(list[i].MAC); ok && !isOwnCheck(mac) && len(s.clients) < maxClients {
 			list[i].MAC = mac
 			s.clients[mac] = &list[i]
 		}
@@ -403,7 +406,7 @@ func (s *Server) LoadClients() error {
 	defer s.clientsMu.Unlock()
 	s.clients = map[string]*Client{}
 	for i := range list {
-		if list[i].MAC != "" && list[i].MAC != dhcp.CheckMAC.String() { // (0.5.1 and older listed the program's own check as a PC)
+		if list[i].MAC != "" && !isOwnCheck(list[i].MAC) {
 			s.clients[list[i].MAC] = &list[i]
 		}
 	}

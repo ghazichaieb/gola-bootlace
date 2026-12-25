@@ -698,8 +698,12 @@ func (a *Admin) backupInspect(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"manifest": c.Manifest, "incoming": backup.CountsOf(c.Config, pcCount(c.PCs)),
-		"current": backup.CountsOf(a.o.Store.Get(), len(a.o.Backend.Clients()))})
+	now, pcs := a.o.Store.Get(), len(a.o.Backend.Clients())
+	after := pcs // (a backup without a list of PCs leaves the list as it is)
+	if len(c.PCs) > 0 {
+		after = pcCount(c.PCs)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"manifest": c.Manifest, "incoming": backup.CountsOf(backup.Merge(now, c), after), "current": backup.CountsOf(now, pcs)})
 }
 
 // backupRestore replaces the settings (and the list of PCs) with those of a backup file. Nothing is changed when the file is not valid.

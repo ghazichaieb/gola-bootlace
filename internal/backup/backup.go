@@ -130,7 +130,7 @@ func ReadZip(data []byte) (*Contents, error) {
 }
 
 // Merge is what the settings become when a backup is restored: everything from the backup except what belongs to this machine (the library) and, unless the backup holds
-// them, the secrets.
+// them, the secrets and the answer files (which can hold passwords) with what they are attached to.
 func Merge(current config.Config, in *Contents) config.Config {
 	next := in.Config
 	next.Library, next.LibrarySync = current.Library, current.LibrarySync
@@ -138,8 +138,25 @@ func Merge(current config.Config, in *Contents) config.Config {
 	if !in.Manifest.Secrets {
 		next.AdminHash, next.SMBPassword = current.AdminHash, current.SMBPassword
 		next.BootPasswords = current.BootPasswords
+		next.Answers, next.ISOAnswers = current.Answers, current.ISOAnswers
+		keepPCAnswers(&next, current)
 	}
 	return next
+}
+
+// keepPCAnswers gives each PC the answer file it has now; the other options of the PCs in next stay as they are.
+func keepPCAnswers(next *config.Config, current config.Config) {
+	for mac, o := range current.PCOptions {
+		if o.Answer == "" {
+			continue
+		}
+		if next.PCOptions == nil {
+			next.PCOptions = map[string]config.PCOptions{}
+		}
+		n := next.PCOptions[mac]
+		n.Answer = o.Answer
+		next.PCOptions[mac] = n
+	}
 }
 
 // Counts are the numbers a person compares before agreeing to a restore.
@@ -150,6 +167,7 @@ type Counts struct {
 	Hidden      int  `json:"hidden"`
 	Args        int  `json:"args"`
 	PCOptions   int  `json:"pcOptions"`
+	Answers     int  `json:"answers"` // answer files of unattended installs
 	Entries     int  `json:"entrySettings"` // ISOs with saved boot-entry settings (default entry, names, arguments, hidden entries)
 	HidePattern int  `json:"hidePatterns"`
 	PCs         int  `json:"pcs"`
@@ -159,5 +177,5 @@ type Counts struct {
 
 // CountsOf counts what a set of settings holds; pcs is the number of PCs in the list that goes with it.
 func CountsOf(c config.Config, pcs int) Counts {
-	return Counts{Rules: len(c.Rules) + len(c.GroupRules), PCNames: len(c.PCNames), Titles: len(c.Titles), Hidden: len(c.Hidden), Args: len(c.Args), PCOptions: len(c.PCOptions), Entries: len(c.ISOEntries), HidePattern: len(c.HidePatterns), PCs: pcs, Networks: len(c.Access.Networks), Open: c.Access.AllowPublic}
+	return Counts{Rules: len(c.Rules) + len(c.GroupRules), PCNames: len(c.PCNames), Titles: len(c.Titles), Hidden: len(c.Hidden), Args: len(c.Args), PCOptions: len(c.PCOptions), Answers: len(c.Answers), Entries: len(c.ISOEntries), HidePattern: len(c.HidePatterns), PCs: pcs, Networks: len(c.Access.Networks), Open: c.Access.AllowPublic}
 }
