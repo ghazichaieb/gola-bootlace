@@ -42,6 +42,8 @@ type Client struct {
 	ShimRefused bool `json:"shimRefused,omitempty"`
 	// ShimFallback is what the PC's next network boot gets because of that (see shimfallback.go); only set while ShimRefused is, and not when a rule decides.
 	ShimFallback *ShimFallback `json:"shimFallback,omitempty"`
+	leftAt       time.Time     // when the PC, started through PXE, was let go to its own disk (see leaves)
+	usedHTTP     bool          // its last start asked through the HTTP boot of the firmware
 	shimDone     time.Time     // when the shim's transfer to this PC ended, until it asks for iPXE or the menu
 }
 
@@ -185,6 +187,20 @@ func (s *Server) setAction(mac, action string) {
 		c.LastAction = action
 		c.note(action, time.Now())
 		s.changed()
+	}
+}
+
+// leaveWindow is how long after a PC was let go to its own disk the HTTP boot of the same card is not answered: its firmware tries the entries of its boot order one after the other,
+// and would bring the menu a second time.
+const leaveWindow = 90 * time.Second
+
+// leaves notes that the PC goes on to its own disk.
+func (s *Server) leaves(mac, action string) {
+	s.setAction(mac, action)
+	s.clientsMu.Lock()
+	defer s.clientsMu.Unlock()
+	if c := s.clients[mac]; c != nil && !c.usedHTTP {
+		c.leftAt = s.now()
 	}
 }
 

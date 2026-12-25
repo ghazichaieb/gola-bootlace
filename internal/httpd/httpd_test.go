@@ -43,7 +43,7 @@ func get(t *testing.T, url string, header map[string]string) (int, string) {
 func TestTheMenuListsTheIsosAndBootsThemOverHTTP(t *testing.T) {
 	ts, _ := server(t)
 	code, body := get(t, ts.URL+"/boot.ipxe", nil)
-	if code != 200 || !strings.Contains(body, "chain http://10.0.0.1:8080/menu?mac=${mac}") {
+	if code != 200 || !strings.Contains(body, "chain --replace http://10.0.0.1:8080/menu?mac=${mac}") {
 		t.Fatalf("the boot script must ask for the menu with the PC's identity: %d %q", code, body)
 	}
 	code, body = get(t, ts.URL+"/menu?mac=aa:bb:cc:dd:ee:ff&ip=10.0.0.9", nil)

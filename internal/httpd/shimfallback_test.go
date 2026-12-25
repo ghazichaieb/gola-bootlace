@@ -3,6 +3,7 @@ package httpd
 import (
 	"net"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -168,7 +169,9 @@ func TestANativeRuleWaitsWhenThePCUsesHTTPBootAndTheRowSaysSo(t *testing.T) {
 	s, _ := fallbackServer(t, winISO("b2c3d4e5f6", "Windows 11"))
 	s.NoteDHCP(pcMAC, true, false)
 	before := listed(s, pcMAC).LastAction
-	s.NoteHTTPBoot(pcMAC)
+	if !s.AnswerHTTPBoot(pcMAC) {
+		t.Fatal("not answered")
+	}
 	if got := listed(s, pcMAC).LastAction; got != before {
 		t.Fatalf("a PC without a rule: %q", got)
 	}
@@ -178,12 +181,45 @@ func TestANativeRuleWaitsWhenThePCUsesHTTPBootAndTheRowSaysSo(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	s.NoteHTTPBoot(pcMAC)
+	if !s.AnswerHTTPBoot(pcMAC) {
+		t.Fatal("not answered")
+	}
 	if got := listed(s, pcMAC).LastAction; got != "used HTTP boot: its rule needs the PXE entry" {
 		t.Errorf("the row says %q", got)
 	}
 	if len(s.Config.Get().Rules) != 1 {
 		t.Error("the rule must wait for the PXE start")
+	}
+}
+
+// gola-bootlace#105: the firmware goes on to the next entry of its boot order when the PC leaves for its own disk, and that may be the HTTP boot of the same card.
+func TestAPCThatLeftForItsDiskIsNotGivenTheMenuAgainThroughHTTPBoot(t *testing.T) {
+	s, clk := fallbackServer(t)
+	leave := func() {
+		w := httptest.NewRecorder()
+		s.Handler().ServeHTTP(w, httptest.NewRequest("GET", "/disk?mac="+pcMAC, nil))
+		if !strings.Contains(w.Body.String(), "exit 1") {
+			t.Fatalf("%q", w.Body.String())
+		}
+	}
+	s.NoteDHCP(pcMAC, true, false) // PXE, then iPXE
+	s.NoteDHCP(pcMAC, true, true)
+	leave()
+	if got := listed(s, pcMAC).LastAction; got != "went on to its own disk" {
+		t.Errorf("the row says %q", got)
+	}
+	s.NoteDHCP(pcMAC, true, false)
+	if s.AnswerHTTPBoot(pcMAC) {
+		t.Error("the menu would come a second time")
+	}
+	clk.advance(leaveWindow)
+	if !s.AnswerHTTPBoot(pcMAC) {
+		t.Error("a later start through HTTP is a new start")
+	}
+	leave() // a PC that starts through HTTP only, leaves, and is started again at once
+	s.NoteDHCP(pcMAC, true, false)
+	if !s.AnswerHTTPBoot(pcMAC) {
+		t.Error("a PC that uses HTTP boot only must be answered")
 	}
 }
 

@@ -250,20 +250,35 @@ func (s *Server) NativeBootFile(mac string, efi bool) (string, bool) {
 	return "", false
 }
 
-// NoteHTTPBoot says, in the log and in the list of PCs, when a PC that has a "native" rule uses the HTTP boot entry of its firmware: Windows' own boot manager reads its files by
-// TFTP only, so the rule waits (it is not used up) and the PC gets the menu.
-func (s *Server) NoteHTTPBoot(mac string) {
+// AnswerHTTPBoot says whether a PC that uses the HTTP boot entry of its firmware is answered: not when its menu has just let it go to its own disk (see leaveWindow). It also says, in
+// the log and in the list of PCs, when the PC has a "native" rule: Windows' own boot manager reads its files by TFTP only, so the rule waits (it is not used up) and the PC gets the menu.
+func (s *Server) AnswerHTTPBoot(mac string) bool {
 	m, ok := config.NormalizeMAC(mac)
-	if !ok || s.Config == nil {
-		return
+	if !ok {
+		return true
+	}
+	s.clientsMu.Lock()
+	c := s.clients[m]
+	left := c != nil && s.now().Sub(c.leftAt) < leaveWindow
+	if c != nil && !left {
+		c.usedHTTP = true
+	}
+	s.clientsMu.Unlock()
+	if left {
+		s.logf("%s: it was let go to its own disk, so its HTTP boot entry is not answered now", m)
+		return false
+	}
+	if s.Config == nil {
+		return true
 	}
 	for _, r := range s.Config.Get().Rules {
 		if r.MAC == m && strings.HasPrefix(r.Action, "native:") {
 			s.logf("%s: it uses the HTTP boot entry of its firmware, and its rule works with the PXE entry only: choose PXE (or IPv4) in its boot menu", m)
 			s.setAction(m, "used HTTP boot: its rule needs the PXE entry")
-			return
+			break
 		}
 	}
+	return true
 }
 
 // NoteDHCP lists a PC that asked for a boot file, even when it never gets as far as the menu.
@@ -281,6 +296,9 @@ func (s *Server) NoteDHCP(mac string, efi, ipxe bool) {
 		c.LastAction = "asked for a boot file"
 	}
 	c.LastSeen = now
+	if !ipxe {
+		c.usedHTTP = false // (AnswerHTTPBoot, asked after this, sets it)
+	}
 	if ipxe {
 		c.shimDone = time.Time{} // it runs iPXE now (Secure Boot is off or fixed): no refusal to answer
 	}

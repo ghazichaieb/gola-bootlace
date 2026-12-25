@@ -247,8 +247,20 @@ func (s *Server) bootScript(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	fmt.Fprintf(w, "#!ipxe\nchain %s || shell\n", s.menuURL(0))
+	fmt.Fprintf(w, "#!ipxe\nchain --replace %s || shell\n", s.menuURL(0))
 }
+
+// ownDisk answers a PC whose menu lets it go to its own disk (/disk?mac=...).
+func (s *Server) ownDisk(w http.ResponseWriter, r *http.Request) {
+	if mac, ok := config.NormalizeMAC(queryValue(r.URL.Query(), "mac", 17)); ok {
+		s.leaves(mac, "went on to its own disk")
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	fmt.Fprint(w, menu.Local(menu.Leaving))
+}
+
+// ownDiskURL is the address of ownDisk as iPXE asks for it.
+func (s *Server) ownDiskURL() string { return s.Base + "/disk?mac=${mac}" }
 
 // menuURL is the address of a menu as iPXE asks for it: its identity filled in by iPXE itself, and a page when there is more than one.
 func (s *Server) menuURL(page int) string {
@@ -268,7 +280,7 @@ func (s *Server) waysURL(which string, page int) string {
 // usual start first and then each entry of its menu, in the order the menu gives them, the ordinary ones first. The ISO's password, extra arguments and the PC's own options apply
 // as they do to the usual start. Nothing here starts by itself: a person is looking through.
 func (s *Server) waysMenu(w http.ResponseWriter, cfg config.Config, visible []entryInfo, pc config.PCOptions, mac, platform, which string, page int, focus string) {
-	opts := menu.Options{Accent: cfg.MenuAccent, Again: s.menuURL(1), Back: s.menuURL(1), Default: 1}
+	opts := menu.Options{Accent: cfg.MenuAccent, Again: s.menuURL(1), Local: s.ownDiskURL(), Back: s.menuURL(1), Default: 1}
 	if platform == "efi" {
 		opts.Picture, opts.Width, opts.Height, opts.Top = s.Base+"/bg.png", gfx.Width, gfx.Height, gfx.LogoBottom+16
 	} else if platform == "pcbios" {
@@ -280,7 +292,7 @@ func (s *Server) waysMenu(w http.ResponseWriter, cfg config.Config, visible []en
 		opts.Heading = "Other ways to start an ISO"
 		for _, e := range visible {
 			if len(visibleWays(cfg, e)) > 0 {
-				entries = append(entries, menu.Entry{Name: e.Display, Title: e.Title, Kind: fmt.Sprintf("%d ways", len(visibleWays(cfg, e))+1), Commands: []string{"chain " + s.waysURL(e.ISO.ID, 1)}})
+				entries = append(entries, menu.Entry{Name: e.Display, Title: e.Title, Kind: fmt.Sprintf("%d ways", len(visibleWays(cfg, e))+1), Commands: []string{"chain --replace " + s.waysURL(e.ISO.ID, 1)}})
 			}
 		}
 	} else {
@@ -292,7 +304,7 @@ func (s *Server) waysMenu(w http.ResponseWriter, cfg config.Config, visible []en
 		}
 		if found == nil { // gone or not known any more: back to the list
 			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-			fmt.Fprintf(w, "#!ipxe\nchain %s || shell\n", s.menuURL(1))
+			fmt.Fprintf(w, "#!ipxe\nchain --replace %s || shell\n", s.menuURL(1))
 			return
 		}
 		opts.Heading = "How to start " + found.Title
@@ -389,7 +401,7 @@ func (s *Server) menu(w http.ResponseWriter, r *http.Request) {
 		}
 		if rule.Action == "local" {
 			s.logf("%s: its rule sends it to its own disk", s.who(client))
-			s.setAction(client.MAC, "rule: own disk")
+			s.leaves(client.MAC, "rule: own disk")
 			fmt.Fprint(w, menu.Local(why+": starting from this PC's own disk."))
 			return
 		}
@@ -416,7 +428,7 @@ func (s *Server) menu(w http.ResponseWriter, r *http.Request) {
 		s.waysMenu(w, cfg, visible, pc, pcMAC, client.Platform, ways, page, pageFocus(r.URL.Query()))
 		return
 	}
-	opts := menu.Options{Default: defaultChoice(cfg.Default, visible), Timeout: cfg.MenuTimeout, Again: s.menuURL(1), Accent: cfg.MenuAccent}
+	opts := menu.Options{Default: defaultChoice(cfg.Default, visible), Timeout: cfg.MenuTimeout, Again: s.menuURL(1), Local: s.ownDiskURL(), Accent: cfg.MenuAccent}
 	for _, e := range visible { // an ISO whose own boot menu has other ways to start it: one line opens them
 		if len(visibleWays(cfg, e)) > 0 {
 			opts.Ways = s.waysURL("list", 1)

@@ -70,6 +70,10 @@ type Options struct {
 	// the iPXE shell. It is a page of the menu that is shown without the PC's rule and without a timeout, so that a failure never ends at the PC's disk.
 	Again string
 
+	// Local is the address asked when the PC leaves for its own disk, so that the server knows it; it answers with the script of the function Local. Empty, or no answer: the PC leaves
+	// all the same.
+	Local string
+
 	// Accent is the colour of the highlighted line and of the section headings, one of AccentNames; empty is Gola's red.
 	Accent string
 
@@ -96,6 +100,14 @@ func cpairs(accent string) string {
 	return fmt.Sprintf("cpair --foreground 7 --background 0 0 || set colours default\ncpair --foreground 7 --background 0 1 || set colours default\ncpair --foreground %d --background %d 2 || set colours default\ncpair --foreground %d --background 0 3 || set colours default\n", a.text, a.colour, a.colour)
 }
 
+// replaceWith starts the line that goes on to another script of the server. The new script takes the place of this one: a script that only called it would get control back when the PC
+// leaves for its own disk, and would take that for a failure (see toDisk).
+const replaceWith = "chain --replace "
+
+// toDisk ends the network boot so that the PC starts from its own disk. UEFI firmware goes on to the next entry of its boot order only when an entry ends with an error; after a
+// success it may stop at its boot menu (#105). A BIOS PC goes on in any case.
+const toDisk = "iseq ${platform} efi && exit 1 ||\nexit\n"
+
 // failedPrompt is what a failed start says: the message stays on screen for 20 seconds (a key press ends the wait), then the menu is shown again.
 const failedPrompt = "Press a key to go back to the menu now, or wait 20 seconds."
 
@@ -104,7 +116,7 @@ func again(addr string) string {
 	if addr == "" {
 		return ":again\nshell\n"
 	}
-	return ":again\nchain " + addr + " || goto shell\n"
+	return ":again\n" + replaceWith + addr + " || goto shell\n"
 }
 
 // Logo is the picture a text-mode PC (BIOS, or a screen that cannot show the logo) gets above the list: the lace mark, with the name and what the program is at its
@@ -314,21 +326,25 @@ func ScriptWith(title string, entries []Entry, o Options) string {
 		b.WriteString("goto failed\n\n")
 	}
 	if o.Prev != "" {
-		fmt.Fprintf(&b, ":prev\nchain %s || goto shell\n\n", o.Prev)
+		fmt.Fprintf(&b, ":prev\n"+replaceWith+"%s || goto shell\n\n", o.Prev)
 	}
 	if o.Next != "" {
-		fmt.Fprintf(&b, ":next\nchain %s || goto shell\n\n", o.Next)
+		fmt.Fprintf(&b, ":next\n"+replaceWith+"%s || goto shell\n\n", o.Next)
 	}
 	if o.Ways != "" {
-		fmt.Fprintf(&b, ":ways\nchain %s || goto shell\n\n", o.Ways)
+		fmt.Fprintf(&b, ":ways\n"+replaceWith+"%s || goto shell\n\n", o.Ways)
 	}
 	if o.Back != "" {
-		fmt.Fprintf(&b, ":back\nchain %s || goto shell\n\n", o.Back)
+		fmt.Fprintf(&b, ":back\n"+replaceWith+"%s || goto shell\n\n", o.Back)
 	}
 	b.WriteString(":failed\necho Booting did not work: read the message above.\nprompt --timeout 20000 " + failedPrompt + " || echo\ngoto again\n\n")
 	b.WriteString(":denied\necho Wrong password, or none given. Back to the menu in 3 seconds.\nsleep 3\ngoto again\n\n")
 	b.WriteString(again(o.Again) + "\n")
-	b.WriteString(":local\necho Leaving the network boot: the PC goes on to its own disk.\nexit\n\n:reboot\nreboot\n\n:shell\nshell\n")
+	b.WriteString(":local\n")
+	if o.Local != "" {
+		b.WriteString(replaceWith + "--timeout 3000 " + o.Local + " ||\n")
+	}
+	b.WriteString("echo " + Leaving + "\n" + toDisk + "\n:reboot\nreboot\n\n:shell\nshell\n")
 	return b.String()
 }
 
@@ -346,9 +362,12 @@ func Direct(why string, e Entry, back string) string {
 	return b.String()
 }
 
-// Local is the script for a PC that a rule sends to its own disk.
+// Leaving is what the PC says when its menu lets it go to its own disk.
+const Leaving = "Leaving the network boot: the PC goes on to its own disk."
+
+// Local is the script that sends a PC to its own disk.
 func Local(why string) string {
-	return "#!ipxe\necho " + clean(why) + "\nexit\n"
+	return "#!ipxe\necho " + clean(why) + "\n" + toDisk
 }
 
 func pageNote(o Options, sep string) string {

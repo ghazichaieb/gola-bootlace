@@ -5,6 +5,7 @@ program is not yet in its final form and any release may change how it is set up
 
 ## Unreleased
 
+- **"Boot from this PC's own disk" starts the disk on every UEFI PC (#105).** Some PCs stopped at their own boot menu instead, so that a Windows installed over the network did not go on by itself after its restart.
 - **Secure Boot also over the HTTP boot entry of a PC (#76).** Such a PC was given the unsigned loader, which Secure Boot refuses without a word. It now gets the same signed files as over PXE. A rule *once (works with Secure Boot)* still needs the PXE entry, and the PC's row says so.
 - **Windows: the answer file is found when the PC started through another network card (#103).** With a dock, a USB adapter or a card Windows has no driver for, Setup started without the file and said nothing.
 - **The menu shows small ISOs in MB (#104)**, no longer as 0.0 GB.

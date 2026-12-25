@@ -118,7 +118,8 @@ func TestAnHttpBootClientIsSentToTheShimByItsWebAddressWhenTheRouteIsForIt(t *te
 	b := boot()
 	b.HTTPBase = "http://192.168.1.10:8080"
 	seen := ""
-	b.HTTPSeen = func(mac string) { seen = mac }
+	answered := true
+	b.AnswerHTTP = func(mac string) bool { seen = mac; return answered }
 	marked := true
 	b.Shim = func(mac string) (string, bool) { return "sb/ipxe-shimx64.efi", marked }
 	for _, tc := range []struct {
@@ -131,7 +132,12 @@ func TestAnHttpBootClientIsSentToTheShimByItsWebAddressWhenTheRouteIsForIt(t *te
 			t.Errorf("marked %v: %v %q, want %q", tc.marked, ok, reply.Opts[OptBootFile], tc.want)
 		}
 		if seen != "52:54:00:12:34:56" {
-			t.Errorf("the PC was not told of: %q", seen)
+			t.Errorf("asked for %q", seen)
+		}
+	}
+	if answered = false; true {
+		if _, ok := b.Reply(httpBootRequest(Discover, 16)); ok {
+			t.Error("a PC that is not to be answered was")
 		}
 	}
 }

@@ -129,6 +129,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/boot.ipxe", s.bootScript)
 	mux.HandleFunc("/menu", s.menu)
+	mux.HandleFunc("/disk", s.ownDisk)
 	mux.HandleFunc("/x/", s.extraInitrd)
 	mux.HandleFunc("/bg.png", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "image/png")

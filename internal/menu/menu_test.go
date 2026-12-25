@@ -50,13 +50,18 @@ func TestLabelsAreUniqueEvenForTheSameName(t *testing.T) {
 
 func TestTheMenuCanLeaveTheNetworkBootForTheOwnDisk(t *testing.T) {
 	s := ScriptWith("Gola Bootlace", []Entry{{Name: "One", Commands: []string{"echo hi"}}}, Options{Default: -1, Timeout: 5})
-	for _, want := range []string{"set menu-default local", "item local ", ":local\n", "\nexit\n", "--timeout 5000"} {
+	for _, want := range []string{"set menu-default local", "item local ", ":local\necho Leaving", "\niseq ${platform} efi && exit 1 ||\nexit\n", "--timeout 5000"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("missing %q in\n%s", want, s)
 		}
 	}
 	if strings.Contains(Script("x", nil), "set menu-default local") {
 		t.Error("the own disk must not be the default unless asked for")
+	}
+	// the server is asked first when there is an address for it, and the PC leaves also when it does not answer
+	told := ScriptWith("x", nil, Options{Local: "http://s/disk"})
+	if !strings.Contains(told, ":local\nchain --replace --timeout 3000 http://s/disk ||\necho Leaving") {
+		t.Errorf("the server is not told:\n%s", told)
 	}
 }
 
@@ -65,7 +70,7 @@ func TestDirectAndLocalScriptsHaveNoMenu(t *testing.T) {
 	if strings.Contains(d, "choose") || !strings.Contains(d, "echo a || goto failed\n") || !strings.Contains(d, ":failed") || !strings.HasPrefix(d, "#!ipxe\necho Rule: this PC starts X\n") {
 		t.Fatal(d)
 	}
-	if l := Local("own disk"); l != "#!ipxe\necho own disk\nexit\n" {
+	if l := Local("own disk"); l != "#!ipxe\necho own disk\niseq ${platform} efi && exit 1 ||\nexit\n" {
 		t.Fatal(l)
 	}
 }
@@ -76,7 +81,7 @@ func TestAFailedStartWaitsThenReturnsToTheMenuNotToTheDisk(t *testing.T) {
 		"menu":   ScriptWith("x", []Entry{{Name: "A", Commands: []string{"boot"}}}, Options{Again: back}),
 		"direct": Direct("Rule", Entry{Name: "A", Commands: []string{"boot"}}, back),
 	} {
-		for _, want := range []string{":failed\necho Booting did not work: read the message above.\nprompt --timeout 20000 ", " || echo\ngoto again\n", ":again\nchain " + back + " || goto shell\n"} {
+		for _, want := range []string{":failed\necho Booting did not work: read the message above.\nprompt --timeout 20000 ", " || echo\ngoto again\n", ":again\nchain --replace " + back + " || goto shell\n"} {
 			if !strings.Contains(script, want) {
 				t.Errorf("%s: missing %q in\n%s", name, want, script)
 			}

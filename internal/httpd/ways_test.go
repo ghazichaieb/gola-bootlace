@@ -35,7 +35,7 @@ func TestTheListOfWaysHasOnlyTheIsosThatHaveSome(t *testing.T) {
 	if strings.Contains(page, "Plain ISO") || !strings.Contains(page, "Ubuntu") || !strings.Contains(page, "ways=b2") {
 		t.Fatalf("only an ISO with ways, and a line that opens its ways:\n%s", page)
 	}
-	if !strings.Contains(page, "menu Other ways to start an ISO\n") || !strings.Contains(page, "<< Back to the list") || !strings.Contains(page, ":back\nchain http://10.0.0.1:8080/menu?") {
+	if !strings.Contains(page, "menu Other ways to start an ISO\n") || !strings.Contains(page, "<< Back to the list") || !strings.Contains(page, ":back\nchain --replace http://10.0.0.1:8080/menu?") {
 		t.Fatalf("a heading and the way back:\n%s", page)
 	}
 }
@@ -69,7 +69,7 @@ func TestAnIsosWaysStartWithTheUsualOneAndKeepItsArgumentsPasswordAndThePCsOptio
 func TestAnUnknownIsoInTheWaysMenuGoesBackToTheList(t *testing.T) {
 	s := &Server{Base: "http://10.0.0.1:8080"}
 	page := waysPage(s, config.Config{}, []entryInfo{waysISO("b2", "Ubuntu", safeWay)}, config.PCOptions{}, "efi", "zz", 1)
-	if !strings.HasPrefix(page, "#!ipxe\nchain http://10.0.0.1:8080/menu?") || strings.Contains(page, "menu How") {
+	if !strings.HasPrefix(page, "#!ipxe\nchain --replace http://10.0.0.1:8080/menu?") || strings.Contains(page, "menu How") {
 		t.Fatalf("%s", page)
 	}
 }
@@ -99,7 +99,7 @@ func TestALongListOfWaysIsPagedAndTheBackLineIsOnEveryPage(t *testing.T) {
 func TestTheMainMenuHasALineForTheWaysOnlyWhenAnIsoHasSome(t *testing.T) {
 	with := menu.ScriptWith("Gola Bootlace", []menu.Entry{{Name: "Ubuntu", Commands: []string{"echo x"}}}, menu.Options{Ways: "http://s/menu?ways=list"})
 	without := menu.ScriptWith("Gola Bootlace", []menu.Entry{{Name: "Ubuntu", Commands: []string{"echo x"}}}, menu.Options{})
-	if !strings.Contains(with, "Other ways to start an ISO >>") || !strings.Contains(with, ":ways\nchain http://s/menu?ways=list || goto shell") {
+	if !strings.Contains(with, "Other ways to start an ISO >>") || !strings.Contains(with, ":ways\nchain --replace http://s/menu?ways=list || goto shell") {
 		t.Fatalf("%s", with)
 	}
 	if strings.Contains(without, "Other ways") || strings.Contains(without, ":ways") {
