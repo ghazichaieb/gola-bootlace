@@ -167,7 +167,7 @@ type Counts struct {
 	Hidden      int  `json:"hidden"`
 	Args        int  `json:"args"`
 	PCOptions   int  `json:"pcOptions"`
-	Answers     int  `json:"answers"` // answer files of unattended installs
+	Answers     int  `json:"answers"`       // answer files of unattended installs
 	Entries     int  `json:"entrySettings"` // ISOs with saved boot-entry settings (default entry, names, arguments, hidden entries)
 	HidePattern int  `json:"hidePatterns"`
 	PCs         int  `json:"pcs"`
