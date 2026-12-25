@@ -13,12 +13,15 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/ghazichaieb/gola-bootlace/internal/config"
 	"github.com/ghazichaieb/gola-bootlace/internal/secureboot"
@@ -497,9 +500,32 @@ func (s *Server) SecureBootFile(mac string) (string, bool) {
 	return secureBootPrefix + r.shimName(), true
 }
 
-// secureBootTFTP answers a request under "sb/". Built in: exactly the two names of the built-in set, nothing else. Own key: a file directly in the folder, by its exact name
-// (case does not matter). Off: nothing.
+// secureBootTFTP answers a request under "sb/" (see openSecureBoot).
 func (s *Server) secureBootTFTP(client net.IP, rest string) (fs.File, bool) {
+	return s.openSecureBoot("tftp: "+client.String(), rest)
+}
+
+// secureBootHTTP answers /sb/<name>: the same files, for a PC that uses the HTTP boot entry of its firmware (the shim then asks for its second stage in the same way).
+func (s *Server) secureBootHTTP(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimPrefix(r.URL.Path, "/"+secureBootPrefix)
+	f, ok := s.openSecureBoot(r.RemoteAddr, name)
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	rs, ok := f.(io.ReadSeeker)
+	if !ok {
+		http.Error(w, "cannot read the file", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/efi")
+	http.ServeContent(w, r, name, time.Time{}, rs)
+}
+
+// openSecureBoot opens a file of the shim route for client (its name in the log). Built in: exactly the two names of the built-in set, nothing else. Own key: a file directly
+// in the folder, by its exact name (case does not matter). Off: nothing.
+func (s *Server) openSecureBoot(client, rest string) (fs.File, bool) {
 	r := s.route()
 	if !s.on(r) || !plainName(rest) {
 		return nil, false
@@ -509,7 +535,7 @@ func (s *Server) secureBootTFTP(client net.IP, rest string) (fs.File, bool) {
 		if !ok {
 			return nil, false
 		}
-		s.logf("tftp: %s gets %s (Secure Boot route, built in)", client, rest)
+		s.logf("%s gets %s (Secure Boot route, built in)", client, rest)
 		return &memFile{Reader: bytes.NewReader(b), name: rest, size: int64(len(b))}, true
 	}
 	entries, err := os.ReadDir(r.Dir)
@@ -524,7 +550,7 @@ func (s *Server) secureBootTFTP(client net.IP, rest string) (fs.File, bool) {
 		if err != nil {
 			return nil, false
 		}
-		s.logf("tftp: %s gets %s (Secure Boot route)", client, e.Name())
+		s.logf("%s gets %s (Secure Boot route)", client, e.Name())
 		return f, true // the *os.File is the answer and closes itself
 	}
 	return nil, false

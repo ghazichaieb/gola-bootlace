@@ -285,3 +285,20 @@ func TestTheSmallWindowsFileIsWellFormedXml(t *testing.T) {
 		}
 	}
 }
+
+// The menu was asked for through one network card and Windows shows only another (gola-bootlace#103): the set-up script is told which PC it is for.
+func TestThePCThatAskedForTheMenuIsKnownByItsAddressWhileItsWindowIsOpen(t *testing.T) {
+	s, _ := answerServer(t, nil)
+	menuAsk(s, "10.0.0.7", "aa:bb:cc:dd:ee:07")
+	menuAsk(s, "10.0.0.8", "aa:bb:cc:dd:ee:08")
+	now := time.Now()
+	for _, tc := range []struct {
+		ip   string
+		at   time.Time
+		want string
+	}{{"10.0.0.7", now, "aa:bb:cc:dd:ee:07"}, {"10.0.0.8", now, "aa:bb:cc:dd:ee:08"}, {"10.0.0.77", now, ""}, {"", now, ""}, {"10.0.0.7", now.Add(answerWindow + time.Minute), ""}} {
+		if got := s.menuPC(tc.ip, tc.at); got != tc.want {
+			t.Errorf("%q: %q, want %q", tc.ip, got, tc.want)
+		}
+	}
+}

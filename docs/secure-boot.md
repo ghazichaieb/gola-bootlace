@@ -88,7 +88,7 @@ Only the iPXE project's reduced-feature signed binaries are used in the built-in
 Windows keeps its own way (next section), although a Windows 11 ISO picked from the menu also installed on the real PC (table below). The files are for x86-64 UEFI only:
 
 - **ARM64 is not included.** The same release has an `arm64-sb` folder (`shimaa64.efi`, 1,050,192 bytes, `ipxe.efi`, 438,120 bytes, `snponly.efi`). It is not built in because ARM64 PCs are not started by Bootlace yet: it has no ARM64 iPXE of its own to hand out (an ARM64 PC, architecture codes 11 and 19, gets no boot file), the shim route is chosen only for the x86-64 UEFI codes and an ARM64 PC is never sent the x86-64 shim (tested), and no ARM64 PC has been tried. Adding it needs the PC architecture to be checked on every answer, a boot file per architecture and a test on real hardware; it stays with issue #10.
-- UEFI HTTP boot (architecture code 16) does not go through the shim; it was not tried.
+- UEFI HTTP boot goes through the shim too: the firmware is told `http://<server>:<port>/sb/<shim>`, and the shim takes its second stage from the same web folder. A *once (works with Secure Boot)* rule needs the PXE entry of the firmware, because Windows' own boot manager reads its files by TFTP only: the rule waits, and the PC's row says so.
 - BIOS PCs have no Secure Boot and keep their file; nothing about Windows `native:` starts changes.
 
 ## Keeping the built-in files current

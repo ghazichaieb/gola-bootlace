@@ -163,6 +163,30 @@ func TestANativeRuleStillWinsOverTheOffer(t *testing.T) {
 	}
 }
 
+// gola-bootlace#76: Windows' own boot manager reads by TFTP only, so a PC that uses HTTP boot is told of in its row and keeps its rule for the next start through PXE.
+func TestANativeRuleWaitsWhenThePCUsesHTTPBootAndTheRowSaysSo(t *testing.T) {
+	s, _ := fallbackServer(t, winISO("b2c3d4e5f6", "Windows 11"))
+	s.NoteDHCP(pcMAC, true, false)
+	before := listed(s, pcMAC).LastAction
+	s.NoteHTTPBoot(pcMAC)
+	if got := listed(s, pcMAC).LastAction; got != before {
+		t.Fatalf("a PC without a rule: %q", got)
+	}
+	if err := s.Config.Update(func(c *config.Config) error {
+		c.Rules = []config.Rule{{MAC: pcMAC, Action: "native:b2c3d4e5f6"}}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	s.NoteHTTPBoot(pcMAC)
+	if got := listed(s, pcMAC).LastAction; got != "used HTTP boot: its rule needs the PXE entry" {
+		t.Errorf("the row says %q", got)
+	}
+	if len(s.Config.Get().Rules) != 1 {
+		t.Error("the rule must wait for the PXE start")
+	}
+}
+
 // Turning the offer off for a PC keeps it out, and turning it on again brings it back.
 func TestTheOfferCanBeTurnedOffForAPC(t *testing.T) {
 	s, clk := fallbackServer(t, winISO("a1b2c3d4e5", "Windows 11"))

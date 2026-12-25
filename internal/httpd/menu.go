@@ -15,6 +15,7 @@ import (
 	"github.com/ghazichaieb/gola-bootlace/internal/gfx"
 	"github.com/ghazichaieb/gola-bootlace/internal/ipxesafe"
 	"github.com/ghazichaieb/gola-bootlace/internal/isos"
+	"github.com/ghazichaieb/gola-bootlace/internal/library"
 	"github.com/ghazichaieb/gola-bootlace/internal/menu"
 )
 
@@ -154,7 +155,7 @@ func (s *Server) entryInfos(cfg config.Config) ([]entryInfo, error) {
 		if t := cfg.Titles[iso.ID]; t != "" {
 			e.Title = t
 		}
-		size := fmt.Sprintf("%.1f GB", float64(iso.Size)/(1<<30))
+		size := library.Size(uint64(max(iso.Size, 0)))
 		if iso.Packed != "" { // packed, and not unpacked yet
 			e.Display, e.Entry, e.Known, e.Boot = s.diskEntry(iso, e.Title, size)
 			out = append(out, e)

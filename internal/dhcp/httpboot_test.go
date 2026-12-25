@@ -112,3 +112,26 @@ func TestFirmwareReportsTheHttpBootCodesNotTheOnesOfPXE(t *testing.T) {
 		}
 	}
 }
+
+// gola-bootlace#76: a PC with Secure Boot on that uses the HTTP boot entry of its firmware needs the signed shim as much as one that uses PXE.
+func TestAnHttpBootClientIsSentToTheShimByItsWebAddressWhenTheRouteIsForIt(t *testing.T) {
+	b := boot()
+	b.HTTPBase = "http://192.168.1.10:8080"
+	seen := ""
+	b.HTTPSeen = func(mac string) { seen = mac }
+	marked := true
+	b.Shim = func(mac string) (string, bool) { return "sb/ipxe-shimx64.efi", marked }
+	for _, tc := range []struct {
+		marked bool
+		want   string
+	}{{true, "http://192.168.1.10:8080/sb/ipxe-shimx64.efi"}, {false, "http://192.168.1.10:8080/ipxe/bootlace-x64.efi"}} {
+		marked, seen = tc.marked, ""
+		reply, ok := b.Reply(httpBootRequest(Discover, 16))
+		if !ok || string(reply.Opts[OptBootFile]) != tc.want || reply.File != tc.want {
+			t.Errorf("marked %v: %v %q, want %q", tc.marked, ok, reply.Opts[OptBootFile], tc.want)
+		}
+		if seen != "52:54:00:12:34:56" {
+			t.Errorf("the PC was not told of: %q", seen)
+		}
+	}
+}

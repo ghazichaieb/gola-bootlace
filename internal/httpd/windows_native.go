@@ -250,6 +250,22 @@ func (s *Server) NativeBootFile(mac string, efi bool) (string, bool) {
 	return "", false
 }
 
+// NoteHTTPBoot says, in the log and in the list of PCs, when a PC that has a "native" rule uses the HTTP boot entry of its firmware: Windows' own boot manager reads its files by
+// TFTP only, so the rule waits (it is not used up) and the PC gets the menu.
+func (s *Server) NoteHTTPBoot(mac string) {
+	m, ok := config.NormalizeMAC(mac)
+	if !ok || s.Config == nil {
+		return
+	}
+	for _, r := range s.Config.Get().Rules {
+		if r.MAC == m && strings.HasPrefix(r.Action, "native:") {
+			s.logf("%s: it uses the HTTP boot entry of its firmware, and its rule works with the PXE entry only: choose PXE (or IPv4) in its boot menu", m)
+			s.setAction(m, "used HTTP boot: its rule needs the PXE entry")
+			return
+		}
+	}
+}
+
 // NoteDHCP lists a PC that asked for a boot file, even when it never gets as far as the menu.
 func (s *Server) NoteDHCP(mac string, efi, ipxe bool) {
 	m, ok := config.NormalizeMAC(mac)

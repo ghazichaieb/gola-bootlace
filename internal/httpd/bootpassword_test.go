@@ -103,3 +103,20 @@ func TestThePasswordIsCheckedByTheServerAndGuessingIsSlowedDown(t *testing.T) {
 		t.Fatalf("after five wrong guesses in a row even the right password waits: %d", code)
 	}
 }
+
+// A small ISO is shown in MB (gola-bootlace#104).
+func TestTheMenuShowsTheSizeOfASmallIsoInItsOwnUnit(t *testing.T) {
+	s, id := protectedServer(t)
+	if err := os.Truncate(filepath.Join(s.ISODir, "Wipe.iso"), 19<<20); err != nil {
+		t.Fatal(err)
+	}
+	infos, err := s.entryInfos(s.settings())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range infos {
+		if e.ISO.ID == id && !strings.Contains(e.Display, "19 MB") {
+			t.Errorf("shown as %q", e.Display)
+		}
+	}
+}

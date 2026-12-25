@@ -114,8 +114,11 @@ type Boot struct {
 	LoaderAddress func(mac string) (net.IP, bool)
 	// Mask is the network mask of the network this server is on, told to that loader.
 	Mask net.IPMask
-	// HTTPBase, when set (http://<server>:<port>), is where a UEFI HTTP boot client is told to fetch the boot loader: <HTTPBase>/ipxe/<the file for its architecture>. Empty answers no HTTP boot client.
+	// HTTPBase, when set (http://<server>:<port>), is where a UEFI HTTP boot client is told to fetch the boot loader: <HTTPBase>/ipxe/<the file for its architecture>, or
+	// <HTTPBase>/<the file Shim names>. Empty answers no HTTP boot client.
 	HTTPBase string
+	// HTTPSeen is told of every UEFI HTTP boot client that is answered (a rule that needs the PXE entry of the firmware cannot be followed for it). nil: nobody is told.
+	HTTPSeen func(mac string)
 }
 
 // Reply builds the proxy answer to a PXE request: an offer to a discover, an acknowledgement to a request. It returns false when the client
@@ -179,7 +182,13 @@ func (b Boot) httpReply(req *Packet) (*Packet, bool) {
 	if b.Seen != nil {
 		b.Seen(req.MAC().String(), true, false)
 	}
+	if b.HTTPSeen != nil {
+		b.HTTPSeen(req.MAC().String())
+	}
 	url := b.HTTPBase + "/ipxe/" + file
+	if f, ok := b.shim(req, a); ok { // the shim takes its second stage from the same web folder
+		url = b.HTTPBase + "/" + f
+	}
 	kind := byte(Offer)
 	if req.MessageType() == Request {
 		kind = ACK

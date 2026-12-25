@@ -149,3 +149,16 @@ func TestTheCommandFileCopiesTheAnswerOfThisPCBeforeSetupAndItBeatsTheFileInTheI
 		t.Error("a line without a carriage return")
 	}
 }
+
+func TestTheCommandFileLooksFirstForTheAnswerOfThePCThatAskedForTheMenu(t *testing.T) {
+	with := set
+	with.PC = "aa-bb-cc-dd-ee-01"
+	c := Cmd(with)
+	first, own := strings.Index(c, "\r\ncall :answer aa-bb-cc-dd-ee-01\r\n"), strings.Index(c, "'ipconfig /all ^|")
+	if first < 0 || own < 0 || first > own {
+		t.Fatalf("the PC's own address must be tried before those Windows shows (%d, %d):\n%s", first, own, c)
+	}
+	if strings.Contains(Cmd(set), "\r\ncall :answer") {
+		t.Error("a PC the server does not know has no line of its own")
+	}
+}

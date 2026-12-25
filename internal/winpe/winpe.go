@@ -24,6 +24,9 @@ type Settings struct {
 	// Bypass names the checks of Windows 11 Setup to skip, as the names of the LabConfig values (BypassTPMCheck ...): each is written as 1 before Setup starts, which is how Setup is told to
 	// go on on a PC that does not have what Windows 11 asks for. Empty skips none.
 	Bypass []string
+	// PC is the MAC address (aa-bb-cc-dd-ee-ff) the PC asked for the menu with, when the server knows it: its answer file is looked for first. A PC that starts from the network through one card
+	// may show Windows only another one (a dock, a card Windows has no driver for), and its file would not be found under that address.
+	PC string
 	// Drivers says that the boot.wim carries a folder X:Drivers (see drivers.go): its packages are loaded with drvload before the network starts, and Setup is told to add them to the
 	// Windows it installs. PatchedWIM makes the iPXE script load the server's copy of boot.wim (the one that holds them) instead of the ISO's own.
 	Drivers, PatchedWIM bool
@@ -146,6 +149,9 @@ func Cmd(s Settings) string {
 	// ISO's folder while one is attached to the PC or to the ISO (made for that PC when it is read). The MAC addresses are read from `ipconfig /all`, whatever the language of
 	// Windows (every line that holds a dash is looked at, and only a word of the shape aa-bb-cc-dd-ee-ff is tried). A file attached here wins over one in the ISO's own folder.
 	raw(`set UNATTEND=`)
+	if s.PC != "" {
+		line(`call :answer %s`, s.PC)
+	}
 	raw(`for /f "tokens=1,* delims=:" %%a in ('ipconfig /all ^| find "-"') do call :answer %%b`)
 	raw(`if defined UNATTEND goto haveanswer`)
 	raw(`if exist Z:\@ID@\autounattend.xml set UNATTEND=Z:\@ID@\autounattend.xml`)

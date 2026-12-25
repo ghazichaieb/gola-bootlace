@@ -138,6 +138,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/iso/", s.iso)
 	mux.HandleFunc("/fs/", s.inside)
 	mux.HandleFunc("/ipxe/", s.loader)
+	mux.HandleFunc("/"+secureBootPrefix, s.secureBootHTTP)
 	mux.HandleFunc("/w/", s.windows)
 	mux.HandleFunc("/next", s.next)
 	mux.HandleFunc("/unpack/", s.unpack)
@@ -348,6 +349,7 @@ func (s *Server) windows(w http.ResponseWriter, r *http.Request) {
 		case "winpeshl.ini":
 			body = winpe.ShellIni()
 		case "bootlace.cmd":
+			set.PC = strings.ReplaceAll(s.menuPC(access.Host(r.RemoteAddr), time.Now()), ":", "-")
 			body = winpe.Cmd(set)
 		default:
 			http.NotFound(w, r)

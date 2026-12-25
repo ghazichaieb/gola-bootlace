@@ -40,6 +40,19 @@ func (s *Server) keepAnswerGrant(c *Client, ip string, now time.Time) {
 	}
 }
 
+// menuPC is the MAC address of the PC that asked for the menu from this address last, while its window is open; empty when there is none.
+func (s *Server) menuPC(ip string, now time.Time) string {
+	s.clientsMu.Lock()
+	defer s.clientsMu.Unlock()
+	mac, last := "", time.Time{}
+	for _, c := range s.clients {
+		if c.MenuIP == ip && ip != "" && now.Sub(c.MenuAt) < answerWindow && c.MenuAt.After(last) {
+			mac, last = c.MAC, c.MenuAt
+		}
+	}
+	return mac
+}
+
 // takeAnswer says whether the PC with this MAC address may fetch an answer file from this address now, and counts the file. The reason it may not goes to the log, never to the
 // requester; a file that is given from another address than the menu was asked from comes with a note for the log. A refused file is not counted.
 //

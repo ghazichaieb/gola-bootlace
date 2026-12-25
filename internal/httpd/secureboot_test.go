@@ -4,6 +4,8 @@ import (
 	"errors"
 	"io"
 	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -580,5 +582,28 @@ func TestChangingTheModeAndTheScope(t *testing.T) {
 	}
 	if _, err := (&Server{}).SetSecureBoot("builtin", ""); !errors.Is(err, ErrSecureBootRefused) {
 		t.Errorf("no settings to keep it in: %v", err)
+	}
+}
+
+// gola-bootlace#76: the shim loaded by HTTP boot asks for its second stage by HTTP, from the same folder.
+func TestTheShimAndItsSecondStageAreServedByHTTPTooAndNothingElseIs(t *testing.T) {
+	get := func(s *Server, path string) (int, string) {
+		w := httptest.NewRecorder()
+		s.Handler().ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		return w.Code, w.Body.String()
+	}
+	on := sbServer(t, SecureBoot{}, freshDefault)
+	for _, name := range []string{secureboot.Shim, secureboot.SecondStage} {
+		if code, body := get(on, "/sb/"+name); code != http.StatusOK || body != string(mustOpen(t, secureboot.Builtin(), name)) {
+			t.Errorf("%s: %d, %d bytes", name, code, len(body))
+		}
+	}
+	for _, path := range []string{"/sb/", "/sb/MANIFEST.json", "/sb/grubx64.efi", "/sb/x/ipxe.efi"} {
+		if code, _ := get(on, path); code != http.StatusNotFound {
+			t.Errorf("%s: %d", path, code)
+		}
+	}
+	if code, _ := get(sbServer(t, SecureBoot{}, offChosen), "/sb/"+secureboot.Shim); code != http.StatusNotFound {
+		t.Errorf("the route is off: %d", code)
 	}
 }
