@@ -941,6 +941,8 @@ func shimRefusedText(fb *httpd.ShimFallback) string {
 			" The offer is used once and stops by itself when the PC starts iPXE. Press \"Turn off the Windows offer\" to stop it."
 	case fb.State == "choose":
 		return shimRefusedHint + fmt.Sprintf("The library has %d Windows ISOs that can be started with Windows' own boot manager, so nothing is changed for this PC's boot: choose one by giving it the rule \"Install <ISO>, once (works with Secure Boot)\".", fb.Count) + noMenuWarning
+	case fb.State == "answers":
+		return shimRefusedHint + "The only Windows ISO, " + fb.Title + ", has an answer file: it installs without asking and may erase the disk, so Bootlace does not start it by itself. To install it on this PC, give it the rule \"Install <ISO>, once (works with Secure Boot)\"." + noMenuWarning
 	case fb.State == "none":
 		return shimRefusedHint + "No Windows ISO in the library can be started with Windows' own boot manager, so nothing is changed for this PC's boot. Add one, or switch Secure Boot off for the session (docs/secure-boot.md)." + noMenuWarning
 	}

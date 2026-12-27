@@ -19,6 +19,11 @@ func TestWindowsMediaAreStartedThroughTheirOwnScript(t *testing.T) {
 	detect(t, "disc", tree("/sources/install.wim"), u, "Windows setup", "chain http://s/w/abc/boot.ipxe")
 	detect(t, "disc with an esd", tree("/sources/install.esd"), u, "Windows setup", "chain http://s/w/abc/boot.ipxe")
 	detect(t, "pe", tree(), u, "Windows PE", "chain http://s/w/abc/boot.ipxe")
+	for answered, disc := range map[bool]fake{false: tree("/sources/install.wim"), true: tree("/sources/install.wim", "/autounattend.xml")} {
+		if b, _ := Detect(disc, u); b.Answered != answered {
+			t.Errorf("Answered is %v for a disc where an autounattend.xml is there: %v", b.Answered, answered)
+		}
+	}
 	if _, ok := Detect(fake{"/sources/boot.wim": true, "/sources/install.wim": true}, u); ok {
 		t.Error("a tree without the boot files of Windows is taken for Windows media")
 	}

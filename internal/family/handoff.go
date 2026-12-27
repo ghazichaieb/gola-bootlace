@@ -20,7 +20,7 @@ func windows(c *Context) (Boot, bool) {
 		}
 		return Boot{Family: "Windows PE", Commands: []string{"chain " + u.Win + "/boot.ipxe"}}, true
 	}
-	return Boot{Family: "Windows setup", Commands: []string{"chain " + u.Win + "/boot.ipxe"}}, true
+	return Boot{Family: "Windows setup", Answered: t.Exists("/autounattend.xml"), Commands: []string{"chain " + u.Win + "/boot.ipxe"}}, true
 }
 
 // FreeBSD and what is built on it (pfSense, OPNsense, TrueNAS CORE): FreeBSD's own loader is started from the ISO and then reads everything else, the kernel and the ISO itself

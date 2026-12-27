@@ -143,6 +143,8 @@ network boot can be answered with the Windows start described in the next sectio
 - **Which ISO.** Only when exactly one Windows installation ISO that is visible in the menu can be started this way ("Windows setup"; not a Windows PE, not a Linux ISO, not a hidden
   ISO). With several, or none, the boot is not changed and the row says so; the person then chooses with the ordinary rule *Install <ISO>, once (works with Secure Boot)*, so there is
   one mechanism for the choice, not two.
+- **Never a Windows that asks nothing.** If a Windows answer file is attached to that ISO or to the PC, or the ISO has its own `autounattend.xml`, Setup would install without a question and
+  may erase the disk. Nobody chose that, so the boot is not changed and the row says why; the ordinary rule starts it.
 - **Once.** The offer is used up when it is made, as a `native:` rule is: it ends the flag, so a PC that has installed Windows and still boots from the network first is not sent to
   install it again. If it refuses the shim again it is flagged again, and the following boot is offered once more. The ordinary hand-off for the start is the same as for a rule.
 - **Never over a rule.** A rule for the PC (any action, including a `native:` rule, which then works as before), or a rule for a kind of PC that fits it, decides alone.

@@ -118,6 +118,53 @@ func TestSeveralOrNoWindowsISOsChangeNothingAndTheRowSaysSo(t *testing.T) {
 	}
 }
 
+// A Windows that installs without asking is never started by itself: nobody chose it, and its answer file may erase the disk (issue #116). A rule still starts it.
+func TestAWindowsThatAsksNothingIsNeverOffered(t *testing.T) {
+	const id, debian = "a1b2c3d4e5", "0011223344556677"
+	own := winISO(id, "Shop image")
+	own.Boot.Answered = true
+	files := map[string]config.AnswerFile{winID: {Name: "Shop PCs", Kind: "unattend", Content: "<unattend/>"}, debian: {Name: "Debian", Kind: "preseed", Content: "d-i x"}}
+	forPC := func(answer string) map[string]config.PCOptions {
+		return map[string]config.PCOptions{pcMAC: {Answer: answer}}
+	}
+	for _, tc := range []struct {
+		name  string
+		iso   entryInfo
+		set   func(*config.Config)
+		state string
+	}{
+		{"a file attached to the ISO", winISO(id, "Windows 11"), func(c *config.Config) { c.ISOAnswers = map[string]string{id: winID} }, fallbackAnswers},
+		{"a file attached to the PC", winISO(id, "Windows 11"), func(c *config.Config) { c.PCOptions = forPC(winID) }, fallbackAnswers},
+		{"a file in the ISO", own, func(*config.Config) {}, fallbackAnswers},
+		{"a file in the ISO, and a PC set to none", own, func(c *config.Config) { c.PCOptions = forPC(config.NoAnswer) }, fallbackAnswers},
+		{"attached to the ISO, and a PC set to none", winISO(id, "Windows 11"), func(c *config.Config) {
+			c.ISOAnswers, c.PCOptions = map[string]string{id: winID}, forPC(config.NoAnswer)
+		}, fallbackOffered},
+		{"a file of another kind", winISO(id, "Windows 11"), func(c *config.Config) { c.ISOAnswers = map[string]string{id: debian} }, fallbackOffered},
+	} {
+		s, clk := fallbackServer(t, tc.iso)
+		set := func(change func(*config.Config)) {
+			if err := s.Config.Update(func(c *config.Config) error { change(c); return nil }); err != nil {
+				t.Fatal(err)
+			}
+		}
+		set(func(c *config.Config) { c.Answers = files; tc.set(c) })
+		flagPC(t, s, clk)
+		if fb := fallbackOf(s); fb == nil || fb.State != tc.state || fb.Title != tc.iso.Title {
+			t.Errorf("%s: the row says %+v", tc.name, fb)
+		}
+		if file, ok := s.NativeBootFile(pcMAC, true); ok != (tc.state == fallbackOffered) {
+			t.Errorf("%s: boot file %q %v", tc.name, file, ok)
+		}
+		if tc.state == fallbackAnswers {
+			set(func(c *config.Config) { c.Rules = []config.Rule{{MAC: pcMAC, Action: "native:" + id}} })
+			if _, ok := s.NativeBootFile(pcMAC, true); !ok {
+				t.Errorf("%s: a person's rule does not start it", tc.name)
+			}
+		}
+	}
+}
+
 // A rule of the person's is never overridden, whatever it says, and a rule for the kind of PC counts too.
 func TestARuleOfThePersonDecidesAndTheOfferStaysOut(t *testing.T) {
 	for _, tc := range []struct {

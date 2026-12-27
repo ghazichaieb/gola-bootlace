@@ -301,6 +301,7 @@ func TestTheRowTextSaysWhatEveryStateOfTheOfferMeans(t *testing.T) {
 	}{
 		{&httpd.ShimFallback{State: "offered", Title: "Windows 11"}, "next network boot therefore starts Windows 11", true},
 		{&httpd.ShimFallback{State: "choose", Count: 3}, "3 Windows ISOs", true},
+		{&httpd.ShimFallback{State: "answers", Title: "Shop image"}, "Shop image, has an answer file: it installs without asking", true},
 		{&httpd.ShimFallback{State: "none"}, "No Windows ISO in the library", true},
 		{&httpd.ShimFallback{State: "off"}, "turned off for this PC", true},
 		{nil, "decides what it is sent to", false},

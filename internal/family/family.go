@@ -125,6 +125,9 @@ type Boot struct {
 	// arguments. Empty for the kinds that cannot be started that way.
 	Kernel, Initrd, Args string
 
+	// Answered says that a Windows installation ISO has an answer file of its own (autounattend.xml): its Setup may install, and erase a disk, without a question.
+	Answered bool
+
 	// Kind is the strategy that built the start ("casper", "live-boot", "archiso", "dracut-live"), empty for a start of any other kind: the other ways an ISO's own menu offers are
 	// only the same kind as the usual start (see Ways).
 	Kind string

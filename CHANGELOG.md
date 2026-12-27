@@ -9,7 +9,7 @@ program is not yet in its final form and any release may change how it is set up
 - **Answer files work on PCs with two network cards (#103, #109, #111).** Windows Setup finds its file, and Debian's installer no longer asks which card to use.
 - **Editing an answer file (#113, #87).** Only passwords are hidden, long lines wrap, and the buttons stay in the window.
 - **"Boot from this PC's own disk" works on every UEFI PC (#105).** Some stopped at their own boot menu, so an installation did not go on by itself after its restart.
-- **PCs that refuse the Secure Boot files (#79).** The PC's row says so and why. If the library has exactly one Windows ISO, the PC starts it by itself at its next network start; a button turns that off.
+- **PCs that refuse the Secure Boot files (#79).** The PC's row says so and why. If the library has exactly one Windows ISO, the PC starts it by itself at its next network start; a button turns that off. A Windows ISO with an answer file is never started by itself, because it would install without asking (#116).
 - **Secure Boot over the HTTP boot entry of a PC (#76).** It gets the same signed files as over PXE.
 - **"Other ways to start an ISO" works with Secure Boot on (#115)**, as do rules that start one entry of an ISO's menu. The PC refused them.
 - **Windows starts faster over PXE where the PC asks for it (#77).** Several blocks are sent at a time.

@@ -13,13 +13,14 @@ const (
 	fallbackOffered = "offered" // exactly one Windows ISO can be started this way: the PC's next network boot gets it
 	fallbackChoose  = "choose"  // several can: nothing changes for the boot until a person gives the PC a "native" rule for one of them
 	fallbackNone    = "none"    // none in the library
+	fallbackAnswers = "answers" // the only one installs without asking (an answer file): never started unless a person chose it
 	fallbackOff     = "off"     // a person turned the automatic offer off for this PC
 )
 
 // ShimFallback is what the PCs page says about a PC flagged as refusing the shim: what its next network boot gets, or why it gets nothing different.
 type ShimFallback struct {
 	State string `json:"state"`
-	ISO   string `json:"iso,omitempty"`   // the ISO that is offered (state "offered")
+	ISO   string `json:"iso,omitempty"`   // the ISO that is offered (state "offered"), or that is not because it asks nothing (state "answers")
 	Title string `json:"title,omitempty"` // its title
 	Count int    `json:"count,omitempty"` // how many ISOs can be started this way (state "choose")
 }
@@ -50,6 +51,13 @@ func hasRule(cfg config.Config, c Client) bool {
 	return false
 }
 
+// installsAlone says whether Windows Setup would ask this PC nothing: an answer file is attached to the PC or to the ISO, or the ISO brings its own. Such a file usually erases the
+// disk, so a start that nobody chose must not lead to it (gola-bootlace#116).
+func installsAlone(cfg config.Config, e entryInfo, mac string) bool {
+	_, a, attached := cfg.AnswerFor(e.ISO.ID, mac)
+	return e.Boot.Answered || attached && a.Kind == "unattend"
+}
+
 // shimFallbackFor decides what a PC flagged as refusing the shim is offered, from the settings and the ISOs of the library. ok is false when a rule of the person's
 // decides for this PC (the page then says nothing about the offer).
 func shimFallbackFor(cfg config.Config, c Client, list []entryInfo) (fb ShimFallback, ok bool) {
@@ -63,7 +71,11 @@ func shimFallbackFor(cfg config.Config, c Client, list []entryInfo) (fb ShimFall
 	case 0:
 		return ShimFallback{State: fallbackNone}, true
 	case 1:
-		return ShimFallback{State: fallbackOffered, ISO: wins[0].ISO.ID, Title: wins[0].Title}, true
+		state := fallbackOffered
+		if installsAlone(cfg, wins[0], c.MAC) {
+			state = fallbackAnswers
+		}
+		return ShimFallback{State: state, ISO: wins[0].ISO.ID, Title: wins[0].Title}, true
 	default:
 		return ShimFallback{State: fallbackChoose, Count: len(wins)}, true
 	}
