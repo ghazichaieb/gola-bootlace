@@ -11,6 +11,7 @@ program is not yet in its final form and any release may change how it is set up
 - **"Boot from this PC's own disk" works on every UEFI PC (#105).** Some stopped at their own boot menu, so an installation did not go on by itself after its restart.
 - **PCs that refuse the Secure Boot files (#79).** The PC's row says so and why. If the library has exactly one Windows ISO, the PC starts it by itself at its next network start; a button turns that off.
 - **Secure Boot over the HTTP boot entry of a PC (#76).** It gets the same signed files as over PXE.
+- **"Other ways to start an ISO" works with Secure Boot on (#115)**, as do rules that start one entry of an ISO's menu. The PC refused them.
 - **Windows starts faster over PXE where the PC asks for it (#77).** Several blocks are sent at a time.
 - **PCs get an answer on a network without a router (#101)**, and on a server with several network cards.
 - **A server without `wimtools` says so (#108)** next to the rules and drivers that need it. Until now the PC stopped with error 0xc000000f.

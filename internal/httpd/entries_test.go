@@ -111,3 +111,41 @@ func TestARuleCanNameOneEntryOfTheIsosOwnMenu(t *testing.T) {
 		}
 	}
 }
+
+// With Secure Boot on, a kernel starts only through its ISO's own shim: the line has to be there, once per kernel, wherever the entry was chosen (issue #115).
+func TestEveryWayToStartAnIsoGoesThroughItsShim(t *testing.T) {
+	ts, s, store, ids := managed(t)
+	list, _ := s.scan()
+	way := safeWay
+	way.ID = entryChoice
+	s.known, s.waysKnown = map[string]recognised{}, map[string][]family.Way{}
+	for _, iso := range list {
+		s.known["generic|"+stamp(iso)] = recognised{boot: family.Boot{Family: "Ubuntu-style (casper)", Kind: "casper", Commands: []string{"kernel http://s/vmlinuz boot=casper quiet", "boot"}}, ok: true}
+		s.waysKnown["ways|"+stamp(iso)] = []family.Way{way}
+	}
+	id := ids["alpha"]
+	if err := store.Update(func(c *config.Config) error {
+		c.SecureBootMode, c.SecureBootScope = "builtin", "all"
+		c.ISOEntries = map[string]config.ISOEntrySettings{ids["beta"]: {Default: entryChoice}}
+		c.Rules = []config.Rule{{MAC: "aa:bb:cc:dd:ee:02", Action: "iso:" + id + "@" + entryChoice}}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for name, c := range map[string]struct {
+		url     string
+		kernels int
+	}{
+		"the menu, with a usual start and a chosen default": {"/menu?plat=efi&mac=aa:bb:cc:dd:ee:01", 2},
+		"other ways to start an ISO":                        {"/menu?plat=efi&mac=aa:bb:cc:dd:ee:01&ways=" + id, 2},
+		"a rule that starts one entry":                      {"/menu?plat=efi&mac=aa:bb:cc:dd:ee:02", 1},
+	} {
+		_, body := get(t, ts.URL+c.url, nil)
+		if kernels, shims := strings.Count(body, "\nkernel "), strings.Count(body, "\nshim "); kernels != c.kernels || shims != kernels {
+			t.Errorf("%s: %d kernels (want %d) and %d shim lines:\n%s", name, kernels, c.kernels, shims, body)
+		}
+	}
+	if len(way.Commands) != len(safeWay.Commands) || len(s.waysKnown["ways|"+stamp(list[0])][0].Commands) != len(safeWay.Commands) {
+		t.Error("the shared entries must not change")
+	}
+}

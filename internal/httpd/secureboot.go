@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/ghazichaieb/gola-bootlace/internal/family"
 	"github.com/ghazichaieb/gola-bootlace/internal/secureboot"
 )
 
@@ -580,4 +581,14 @@ func (s *Server) withShim(id, family string, cmds []string) []string {
 	out := append([]string(nil), cmds[:n]...)
 	out = append(out, "shim "+s.Base+"/fs/"+id+shimPath)
 	return append(out, cmds[n:]...)
+}
+
+// shimWays gives the entries of an ISO's own boot menu the same start through the ISO's shim (see withShim), so that they start with Secure Boot on wherever one is chosen: in
+// the menu of other ways, as the ISO's default, or by a rule. The ways given are shared between requests and stay as they are.
+func (s *Server) shimWays(id string, ways []family.Way) []family.Way {
+	out := slices.Clone(ways)
+	for i := range out {
+		out[i].Commands = s.withShim(id, out[i].Family, out[i].Commands)
+	}
+	return out
 }

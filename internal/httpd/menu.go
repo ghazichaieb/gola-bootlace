@@ -167,9 +167,9 @@ func (s *Server) entryInfos(cfg config.Config) ([]entryInfo, error) {
 				where += ", from a disk image"
 			}
 			e.Boot, e.Known = b, true
-			e.Ways = s.waysOf(iso, b)
+			e.Ways = s.shimWays(iso.ID, s.waysOf(iso, b))
 			e.Display = fmt.Sprintf("%s  [%s, %s]", e.Title, where, size)
-			e.Entry = menu.Entry{Name: e.Display, Commands: debugArgs(addArgs(b.Commands, cfg.Args[iso.ID]), cfg.Debug[iso.ID], b.Family), Title: e.Title, Kind: b.Family, Size: size}
+			e.Entry = menu.Entry{Name: e.Display, Commands: debugArgs(addArgs(s.withShim(iso.ID, b.Family, b.Commands), cfg.Args[iso.ID]), cfg.Debug[iso.ID], b.Family), Title: e.Title, Kind: b.Family, Size: size}
 		} else if iso.Disk {
 			e.Display, e.Entry, e.Known, e.Boot = s.diskEntry(iso, e.Title, size)
 		} else {
@@ -181,8 +181,6 @@ func (s *Server) entryInfos(cfg config.Config) ([]entryInfo, error) {
 		}
 		e.Usual = e.Entry
 		e.Entry = selectedEntry(cfg, e)
-		e.Entry.Commands = s.withShim(iso.ID, e.Boot.Family, e.Entry.Commands) // (the Secure Boot route: the ISO's own shim starts the kernel)
-		e.Usual.Commands = s.withShim(iso.ID, e.Boot.Family, e.Usual.Commands)
 		out = append(out, e)
 	}
 	for i := range out { // an ISO with a password: the menu asks for it first (a rule that starts it does not: Direct leaves the guard out)
