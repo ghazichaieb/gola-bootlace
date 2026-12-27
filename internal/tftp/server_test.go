@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"net"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -379,8 +380,9 @@ func TestTheBlockSizeCanBeCapped(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { conn.Close() })
-	limit := 1024
-	s := &Server{FS: fstest.MapFS{"f": {Data: content(5000)}}, Timeout: 300 * time.Millisecond, Retries: 3, MaxBlock: func() int { return limit }}
+	var limit atomic.Int64 // (read by the server while the test changes it)
+	limit.Store(1024)
+	s := &Server{FS: fstest.MapFS{"f": {Data: content(5000)}}, Timeout: 300 * time.Millisecond, Retries: 3, MaxBlock: func() int { return int(limit.Load()) }}
 	go s.Serve(conn)
 	server := conn.LocalAddr().(*net.UDPAddr)
 	got, oack, msg := get(t, server, "f", "blksize", "1428")
@@ -390,7 +392,7 @@ func TestTheBlockSizeCanBeCapped(t *testing.T) {
 	if _, oack, _ = get(t, server, "f", "blksize", "700"); oack["blksize"] != "700" {
 		t.Errorf("a smaller block size than the cap is kept: %v", oack)
 	}
-	limit = 0 // changed in the web interface while the server runs: no cap
+	limit.Store(0) // changed in the web interface while the server runs: no cap
 	if _, oack, _ = get(t, server, "f", "blksize", "1428"); oack["blksize"] != "1428" {
 		t.Errorf("no cap: %v", oack)
 	}
