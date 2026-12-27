@@ -222,3 +222,20 @@ func TestEscGoesBack(t *testing.T) {
 		}
 	}
 }
+
+// iPXE shows 74 characters of an item on an 80-column text screen (seen on a BIOS PC): a wider row lost the end of its last column.
+func TestTextRowsFitABIOSScreen(t *testing.T) {
+	const visible = 74
+	for _, row := range []string{
+		listRow("Debian 13", "Debian installer", "758 MB"),
+		listRow(strings.Repeat("long name ", 9), "Red Hat family (installer)", "1023 MB"),
+		plainRow(strings.Repeat("x", 100)), section("ISO Boot Menu"), centre("Gola Bootlace"),
+	} {
+		if len(row) > visible {
+			t.Errorf("a row of %d characters, %d are shown: %q", len(row), visible, row)
+		}
+	}
+	if row := listRow("Debian 13", "Debian installer", "758 MB"); !strings.HasSuffix(strings.ReplaceAll(row, blank, " "), "Debian installer") {
+		t.Errorf("the kind of start is cut: %q", row)
+	}
+}

@@ -145,7 +145,7 @@ func Logo() []string {
 
 // Widths of the list: "  " size "  " name "  " kind, and of the lines across the screen.
 const (
-	colName  = 46
+	colName  = 44
 	colKind  = 16
 	colSize  = 8
 	lineLen  = 2 + colSize + 2 + colName + 2 + colKind

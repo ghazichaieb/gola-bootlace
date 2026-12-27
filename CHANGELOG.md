@@ -6,6 +6,7 @@ program is not yet in its final form and any release may change how it is set up
 ## Unreleased
 
 - **Library: a folder with other files, such as drivers, is no longer called empty (#117)**, and *Delete* is only offered for a folder with nothing in it. The server never deleted such a folder.
+- **The text menu of BIOS PCs shows the whole kind of start (#118)**, such as "Debian installer"; its last two letters were cut.
 
 ## 0.6.0 - 2026-12-27
 
