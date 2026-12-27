@@ -92,7 +92,7 @@ volumes:
   bootlace-data:
 ```
 
-Then `docker compose up -d`, and `docker compose logs bootlace | grep -i password` for the password. The page is `http://<the host's address>:8080/admin/`. Options go in the
+Then `docker compose up -d`, and a few seconds later `docker compose logs bootlace | grep -i password` for the password. The page is `http://<the host's address>:8080/admin/`. Options go in the
 `environment:` part as `BOOTLACE_<NAME>` (for example `BOOTLACE_IP`); to update, `docker compose pull && docker compose up -d`. Details: [docs/docker.md](docs/docker.md).
 
 **3. Linux, as a service (a PC, a mini PC, a Raspberry Pi, a virtual machine).** The simplest way on Debian, Ubuntu, Raspberry Pi OS and Proxmox hosts is the package: download
