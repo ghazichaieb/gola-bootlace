@@ -7,7 +7,7 @@ Two ways, with the same result: a small Debian container with Bootlace running i
 The [Proxmox VE Helper-Scripts / community-scripts](https://community-scripts.org/scripts) only take applications that are at least six months old, have 600 GitHub stars and are
 maintained, so Bootlace cannot be offered there yet (it is tracked in issue #50). The files are ready, in the layout that project asks for, and tested with its engine; once
 it is accepted it will be installed from the Proxmox host's shell with the command shown on the script's page, and updated by typing `update` in the container's console. They are in
-[deploy/community-scripts/](../deploy/community-scripts/) (`ct/`, `install/` and `json/`). The container has 1 core, 512 MB and 8 GB
+[deploy/community-scripts/](../deploy/community-scripts/) (`ct/`, `install/` and `json/`). The container has 1 core, 512 MB and 32 GB
 by default; the library (the ISOs) is a folder in the container (`/srv/bootlace/library`) until you add a mount point and choose it under Server in the web interface.
 
 ## 2. This repository's own script (works today)
@@ -19,10 +19,10 @@ files. Run it as root on the Proxmox host, in a terminal:
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/ghazichaieb/gola-bootlace/main/tools/proxmox/bootlace-lxc.sh)"
 ```
 
-**The questions** (press Enter to take the answer in brackets): the container's number and name, the network bridge, a fixed address or DHCP, cores, memory, disk, and
-**where the ISOs are kept**:
+**The questions** (press Enter to take the answer in brackets): the container's number and name, the network bridge, a fixed address or DHCP, cores, memory, **where the ISOs are kept**,
+and the disk (32 GB with the ISOs in the container, else 8):
 
-1. **inside the container** (simplest; the ISOs use the container's disk, so give it more room);
+1. **inside the container** (simplest; the ISOs use the container's disk);
 2. **a folder on the Proxmox host**: bound into the container, read and write;
 3. **a network share (SMB or NFS)**: mounted on the host and bound into the container.
 

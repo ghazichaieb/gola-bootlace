@@ -20,7 +20,7 @@
       "resources": {
         "cpu": 1,
         "ram": 512,
-        "hdd": 8,
+        "hdd": 32,
         "os": "Debian",
         "version": "13"
       }
@@ -40,7 +40,7 @@
       "type": "info"
     },
     {
-      "text": "The container must be on the same network as the PCs to install. Secure Boot has to be off on those PCs, except for Windows and Ubuntu.",
+      "text": "The container must be on the same network as the PCs to install. Secure Boot can stay on for most of them.",
       "type": "warning"
     }
   ]

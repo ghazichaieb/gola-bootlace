@@ -164,7 +164,10 @@ Windows' own boot manager is signed by Microsoft, so the firmware accepts it. A 
 3. That `boot.wim` is a **copy of the ISO's with two files added** (`winpeshl.ini`, `bootlace.cmd`), made once with `wimlib-imagex` (install `wimtools`; the Proxmox script does)
    and kept in the cache folder next to the settings file. It is made again when the ISO, the server's address or the share's password changes (the password is kept in the
    settings file for this reason). Making it takes a few seconds.
+   Without `wimlib-imagex` the PC stops at a blue *Recovery* page with error `0xc000000f`; the PCs page and the Menu page say that the tool is missing (#108).
 4. WinPE starts, `bootlace.cmd` connects the share and starts Setup from it, exactly as in the iPXE way.
+   There is no menu here, so the PC's answer file is asked for with the address of the card it started through: Windows keeps the server's reply in the registry
+   (`Control\PXE`, value `BootServerReply`, the card's address from byte 28 on), and Windows may use another card (#109).
 5. The rule is **used up** when the DHCP answer is given, so that the PC that has just installed Windows does not install it again at its next network boot.
 
 Things found out on the way:

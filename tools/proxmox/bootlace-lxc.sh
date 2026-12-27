@@ -13,7 +13,7 @@
 #   CT_HOSTNAME       name of the container            (bootlace)
 #   CT_CORES          cores                            (1)
 #   CT_MEMORY         memory in MB                     (512)
-#   CT_DISK           disk in GB                       (8: the system, the program and a small cache; the ISOs are elsewhere unless LIB_MODE=container)
+#   CT_DISK           disk in GB                       (32 with the ISOs in the container, else 8: the system, the program and a small cache)
 #   BRIDGE            network bridge, the one the PCs to install are on  (vmbr0)
 #   CT_IP             a.b.c.d/nn or dhcp               (dhcp; a fixed address or a reservation is better: PCs are told where the server is)
 #   CT_GW             gateway, with a fixed address
@@ -365,19 +365,24 @@ if [ "$CT_IP" != dhcp ]; then
 fi
 ask CT_CORES "Cores" 1
 ask CT_MEMORY "Memory in MB" 512
-ask CT_DISK "Disk in GB (the system and a small cache; ISOs are elsewhere unless you keep them in the container)" 8
-for n in CT_CORES CT_MEMORY CT_DISK; do [[ ${!n} =~ ^[0-9]+$ ]] || die "$n must be a number"; done
 
 if [ "$INTERACTIVE" = 1 ] && [ -z "${LIB_MODE:-}" ]; then
 	echo
 	echo "Where are the ISO files kept (the library)? It must be readable and writable."
-	echo "  1) inside the container (simplest: the ISOs use the container's disk)"
+	echo "  1) inside the container (simplest: the ISOs use the container's disk, its size is asked next)"
 	echo "  2) a folder on this Proxmox host"
 	echo "  3) a network share (SMB or NFS), mounted on this host"
 	read -r -p "Choose [1]: " choice || choice=""
 	case ${choice:-1} in 2) LIB_MODE=host ;; 3) LIB_MODE=share ;; *) LIB_MODE=container ;; esac
 fi
 : "${LIB_MODE:=container}"
+# (asked after the place of the ISOs: a Windows ISO alone is larger than the 8 GB that are enough without them)
+if [ "$LIB_MODE" = container ]; then
+	ask CT_DISK "Disk in GB (the ISOs are on it: one of Windows 11 takes 6 to 9 GB)" 32
+else
+	ask CT_DISK "Disk in GB (the system and a small cache; the ISOs are elsewhere)" 8
+fi
+for n in CT_CORES CT_MEMORY CT_DISK; do [[ ${!n} =~ ^[0-9]+$ ]] || die "$n must be a number"; done
 MP_ARG=()
 case $LIB_MODE in
 container) ;;
@@ -582,7 +587,7 @@ esac
 [ -n "$library_note" ] && warn "  NOTE        $library_note"
 cat <<DONE
 
-On the PC to install: switch Secure Boot off (not supported yet, except for Windows and Ubuntu), start it from the network (PXE, usually F8 or F12 for the boot menu),
-choose an ISO in the menu. Bootlace answers PCs that ask to network-boot and leaves your DHCP server alone. Nothing outside the local network is answered.
+On the PC to install: start it from the network (PXE, usually F8 or F12 for the boot menu) and choose an ISO in the menu. Secure Boot can stay on for most PCs; for one that
+refuses, see https://github.com/ghazichaieb/gola-bootlace/blob/main/docs/secure-boot.md. Bootlace answers PCs that ask to network-boot and leaves your DHCP server alone. Nothing outside the local network is answered.
 DONE
 [ "$CT_IP" != dhcp ] || echo "Note: the container's address came from DHCP. Give it a fixed address (CT_IP=...) or a reservation in your router."

@@ -5,6 +5,7 @@ program is not yet in its final form and any release may change how it is set up
 
 ## Unreleased
 
+- **Proxmox script: 32 GB when the ISOs stay in the container (#110).** It proposed 8 GB, where a Windows ISO never fitted, and asked for the disk before the place of the ISOs. Its last lines no longer say that Secure Boot must be off.
 - **A server without `wimtools` says so (#108).** On the PCs page, next to a rule *Install ..., once (works with Secure Boot)*, and on the Menu page next to the drivers. Until now only the log did, and the PC stopped with error 0xc000000f. Docker, the Proxmox script and the packages bring the tool.
 - **The Windows answer file is also found with *once (works with Secure Boot)* when Windows uses another network card than the one the PC started through (#109).** #103 did that for a start from the menu.
 - **Menu page: the box *Keep these ISOs out of the menu* looks like the other boxes (#107).** It was white and tiny on the dark page.
