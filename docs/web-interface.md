@@ -98,7 +98,8 @@ openSUSE's AutoYaST. "New answer file" starts from a template for the kind; each
   "No answer file for this PC" or a file); a PC's own choice wins over its ISO's. Attaching asks for a confirmation, because every PC that starts that ISO from the menu (or by a rule) then
   installs without asking.
 - **How the installer gets it.** The kernel line of the ISO gets the argument of the kind (`auto=true priority=critical cdrom-detect/retry=false url=...` for preseed, `autoinstall ds=nocloud-net;s=...`
-  for autoinstall, `inst.ks=...`, `autoyast=...`), placed before a `---` where the line has one. The address is `/answers/<file id>/<MAC>/<name>` on the server: the id cannot be guessed and the file is only
+  for autoinstall, `inst.ks=...`, `autoyast=...`), placed before a `---` where the line has one. For preseed the host name and the network card the PC started from (`netcfg/choose_interface=auto BOOTIF=01-...`)
+  are on the line too: Debian asks for both before it can fetch the file. The address is `/answers/<file id>/<MAC>/<name>` on the server: the id cannot be guessed and the file is only
   given while it is attached to an ISO or a PC, but **an installer cannot log in, so the file is not secret from the local network** (see the next point for what narrows that, and what it does not).
   Like the rest of the server it is only given to the networks that may use it (Server > Access).
 - **Who can fetch it (issue #60).** The address has no password, so Bootlace narrows it: a file is given only to a MAC address that **asked for the menu in the last two hours** (an ISO's start

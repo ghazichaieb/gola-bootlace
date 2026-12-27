@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -82,25 +83,39 @@ func (s *Server) withAnswer(cfg config.Config, isoID string, e menu.Entry, mac s
 		// Network preseeding arrives after netcfg; the hostname must be
 		// supplied at boot, using the same value as {{hostname}} in the file.
 		// Keep an explicit ISO/PC hostname choice instead of overriding it.
-		explicit := false
-		for _, command := range e.Commands {
-			if !strings.HasPrefix(command, "kernel ") {
-				continue
-			}
-			for _, word := range strings.Fields(command) {
-				if strings.HasPrefix(word, "hostname=") || strings.HasPrefix(word, "netcfg/get_hostname=") || strings.HasPrefix(word, "netcfg/hostname=") {
-					explicit = true
-				}
-			}
-			break
-		}
-		if !explicit {
+		if !kernelLineHas(e.Commands, "hostname=", "netcfg/get_hostname=", "netcfg/hostname=") {
 			hostname := hostnameFor(cfg.PCNames[mac], mac)
 			args += " hostname=" + hostname + " netcfg/hostname=" + hostname
+		}
+		// The same goes for the network card (gola-bootlace#111): with two of them the installer asks, before it has the file.
+		if !kernelLineHas(e.Commands, "interface=", "netcfg/choose_interface=") {
+			args += startingCardArgs(mac)
 		}
 	}
 	e.Commands = insertArgs(e.Commands, args)
 	return e
+}
+
+// kernelLineHas says whether the kernel line of the commands has a word that starts with one of the prefixes.
+func kernelLineHas(commands []string, prefixes ...string) bool {
+	for _, command := range commands {
+		if !strings.HasPrefix(command, "kernel ") {
+			continue
+		}
+		return slices.ContainsFunc(strings.Fields(command), func(word string) bool {
+			return slices.ContainsFunc(prefixes, func(p string) bool { return strings.HasPrefix(word, p) })
+		})
+	}
+	return false
+}
+
+// startingCardArgs make Debian's installer take the network card the PC started from without asking; it takes the first connected one when it does not find that address.
+func startingCardArgs(mac string) string {
+	args := " netcfg/choose_interface=auto"
+	if mac != "" {
+		args += " BOOTIF=01-" + strings.ReplaceAll(mac, ":", "-") // (01: Ethernet, the form PXELINUX made common)
+	}
+	return args
 }
 
 // entryForPC is the entry as this PC gets it: its own kernel options, then its answer file.

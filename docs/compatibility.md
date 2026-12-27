@@ -338,3 +338,10 @@ On a real PC (MSI, Secure Boot on, proxy DHCP, the iPXE project's shim) the menu
 | Ubuntu 26.04.1 live server | kernel starts; the 4 GB VM cannot hold the downloaded ISO (as without Secure Boot) |
 | CachyOS 260426 | **does not start**: `Could not boot: Error 0x7f04818f` (unsigned kernel) |
 | Windows 11 (FW11HEN) through wimboot | **does not start** in this lab: `Verification failed: Security Policy Violation` for the boot manager (the lab template does not trust Windows' CA); use the `native:` rule |
+
+### Installed to the end over the network (2026-12-27, Proxmox VM, UEFI with Secure Boot on, two network cards, virtio disk)
+
+- **Windows 11 26300 (en-US), "Install ..., once"**: the disk shows only thanks to the driver in `drivers/all` (viostor), the TPM check is skipped, a local account is made at the first start.
+- **Debian 13.8 netinst with the Debian template attached to one PC**: no question asked, under five minutes, the PC has the name given on the PCs page and starts from its own disk afterwards. Before #111 it stopped to ask
+  which network card to use.
+- **Proxmox VE 9.2 from Bootlace on Windows 11** (`bootlace.exe serve`, firewall question answered with Allow): the installer comes up.

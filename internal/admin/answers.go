@@ -16,7 +16,7 @@ import (
 // answerTemplates are starting points, one per kind. Each one erases a disk: the first lines of every file say so, and the passwords in them have to be changed.
 var answerTemplates = map[string]string{
 	"unattend": unattendTemplate,
-	"preseed": `# Debian preseed: an unattended install. IT ERASES THE DISK of every PC that starts with it. Put a password HASH in the line below first (mkpasswd -m sha-512):
+	"preseed": `# Debian preseed: an unattended install. IT ERASES THE DISK of every PC that starts with it. Put a password HASH in the line below first (openssl passwd -6):
 # anyone on the network can read this file, so never type a plain password into it. Until then nobody can sign in with a password.
 # The words hostname, name, mac, mac-dash, ip and serial between double curly braces are replaced for the PC that asks (hostname: the name given on the PCs page, or pc- and the end of its address).
 d-i debian-installer/locale string en_US.UTF-8
