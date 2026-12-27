@@ -280,3 +280,10 @@ func TestAPlaceholderLeftInATemplateIsPointedOut(t *testing.T) {
 		t.Fatalf("finished: %v", out)
 	}
 }
+
+// The template says that Windows asks for a name and a password; without this setting it insists on a Microsoft account when it has internet (gola-bootlace#114).
+func TestTheWindowsTemplateLeavesOutTheMicrosoftAccount(t *testing.T) {
+	if !strings.Contains(unattendTemplate, "<HideOnlineAccountScreens>true</HideOnlineAccountScreens>") {
+		t.Error("the first start would ask for a Microsoft account")
+	}
+}

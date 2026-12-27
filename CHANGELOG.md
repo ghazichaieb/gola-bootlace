@@ -5,7 +5,7 @@ program is not yet in its final form and any release may change how it is set up
 
 ## Unreleased
 
-- **Windows without questions, for one PC or for every PC that starts an ISO (#99, #100, #112).** The Windows template is back in the Linux builds, and the choice *Unattended install* is now on Windows ISOs too. An empty file is refused, and a password still missing from a template is pointed out.
+- **Windows without questions, for one PC or for every PC that starts an ISO (#99, #100, #112).** The Windows template is back in the Linux builds and leads to a local account instead of a Microsoft one (#114), and the choice *Unattended install* is now on Windows ISOs too. An empty file is refused, and a password still missing from a template is pointed out.
 - **Answer files work on PCs with two network cards (#103, #109, #111).** Windows Setup finds its file, and Debian's installer no longer asks which card to use.
 - **Editing an answer file (#113, #87).** Only passwords are hidden, long lines wrap, and the buttons stay in the window.
 - **"Boot from this PC's own disk" works on every UEFI PC (#105).** Some stopped at their own boot menu, so an installation did not go on by itself after its restart.

@@ -4,8 +4,8 @@ package admin
 
 const unattendTemplate = `<?xml version="1.0" encoding="utf-8"?>
 <!-- Windows autounattend.xml: an unattended install. IT ERASES DISK 0 of every PC that starts with it. Windows keeps a password in this kind of file as plain text (base64 is no
-     protection) and anyone on the network can read it, so this template creates no account: Windows asks for the user's name and password at its first start. See the example
-     of an account at the end if you accept that.
+     protection) and anyone on the network can read it, so this template creates no account: Windows asks for the user's name and password at its first start (a local account; remove
+     HideOnlineAccountScreens to be asked for a Microsoft account). See the example of an account at the end if you accept that.
      The words {{hostname}}, {{computername}} (the host name cut to Windows' 15 characters), {{name}}, {{mac}}, {{mac-dash}}, {{ip}} and {{serial}} between double curly braces are
      replaced for the PC that asks (the name is the one given on the PCs page, or pc- and the end of its address).
      Change "Windows 11 Pro" to the name of the edition in the ISO (the list is in the ISO's sources\install.wim) and the language settings to yours. The product key is
@@ -97,6 +97,7 @@ const unattendTemplate = `<?xml version="1.0" encoding="utf-8"?>
     <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
       <OOBE>
         <HideEULAPage>true</HideEULAPage>
+        <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
         <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
         <ProtectYourPC>3</ProtectYourPC>
       </OOBE>
