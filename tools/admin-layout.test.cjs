@@ -23,6 +23,12 @@ test('long addresses and paths wrap on a phone instead of widening the page', ()
   assert.ok(/table\.rt td\.k,table\.rt td\.nowrap\{white-space:normal;overflow-wrap:anywhere\}/.test(phone));
 });
 
+test('a text box with several lines looks like the other boxes, in both themes (#107)', () => {
+  assert.match(css, /button,input,select,textarea\{font:inherit;color:inherit\}/);
+  const box = css.match(/([^{}]*,textarea)\{width:100%;([^}]*)\}/);
+  assert.ok(box && /background:var\(--panel\)/.test(box[2]) && /border:1px solid var\(--field\)/.test(box[2]));
+});
+
 /** The colour tokens of a block of the stylesheet that starts at `marker`, as {name: "#rrggbb"}. */
 function tokens(marker) {
   const block = css.slice(css.indexOf(marker)).match(/\{([^}]*)\}/)[1];

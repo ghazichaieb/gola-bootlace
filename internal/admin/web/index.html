@@ -24,7 +24,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 a{color:var(--accent-fg)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 header.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
 .bar{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.2px}
@@ -70,7 +70,8 @@ a.btn.primary{color:var(--accent-text)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn[aria-busy]{cursor:progress}
 label{display:block;font-weight:600;margin:0 0 4px}
-input[type=text],input[type=search],input[type=password],input[type=number],select{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--field);border-radius:9px;background:var(--panel);}
+input[type=text],input[type=search],input[type=password],input[type=number],select,textarea{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--field);border-radius:9px;background:var(--panel);}
+textarea{resize:vertical}
 input[type=text].inline,input[type=search].inline,select.inline{min-height:38px;padding:5px 9px}
 .field{margin:0 0 14px;max-width:560px}
 table.rt select.inline[data-mac]{min-width:14em}
@@ -568,7 +569,7 @@ function drawAccess(acc, refresh) {
     ${acc.warning ? `<p class="banner bad">${esc(acc.warning)}.</p>` : ""}
     <p class="small muted">Bootlace is for a local network. Addresses of the local network (10.x.x.x, 172.16-31.x.x, 192.168.x.x and the computer itself) are always answered, on every service; every other address is refused. Do not forward its ports to the internet: to reach it from outside, use a VPN.</p>
     <div class="field"><label for="nets">Other networks that may use it (one per line, like <code>100.64.0.0/10</code>)</label>
-      <textarea id="nets" rows="3" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--panel);color:inherit;font:inherit" placeholder="for example the addresses of a VPN">${esc(s.networks.join("\n"))}</textarea></div>
+      <textarea id="nets" rows="3" placeholder="for example the addresses of a VPN">${esc(s.networks.join("\n"))}</textarea></div>
     <label class="row small" style="font-weight:500;margin:0 0 10px"><span class="switch"><input type="checkbox" id="pub" ${s.allowPublic ? "checked" : ""} aria-label="Answer addresses from anywhere"><span></span></span> Answer addresses from anywhere, the internet included (not recommended)</label>
     <div class="row"><button class="btn primary" id="saveacc">Save</button>
     <span class="small muted">${s.refused ? `${s.refused} request${s.refused > 1 ? "s" : ""} from outside refused since the start${s.recent.length ? " (latest: " + esc(s.recent.slice(0, 3).join(", ")) + ")" : ""}.` : "Nothing from outside has been refused."}</span></div>`;
@@ -1211,7 +1212,7 @@ async function editAnswer(id, done) {
     <div class="field"><label for="an">Name</label><input type="text" id="an" maxlength="80" value="${esc(cur.name)}" placeholder="Lab PCs, Debian" autocomplete="off"></div>
     <div class="field"><label for="ak">Kind</label><select id="ak">${kinds.map(k => `<option value="${esc(k.id)}"${k.id === cur.kind ? " selected" : ""}>${esc(k.label)}: ${esc(k.hint)}</option>`).join("")}</select></div>
     <div class="row small" style="gap:14px;margin:6px 0"><button class="btn small" id="at" type="button">Fill in a template for this kind</button>${masked ? '<label class="row small" style="margin:0;font-weight:500"><input type="checkbox" id="ar"> Show the passwords</label>' : ""}</div>
-    <div class="field"><label for="ac">The file</label><textarea id="ac" rows="20" spellcheck="false" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre">${esc(cur.content)}</textarea></div>
+    <div class="field"><label for="ac">The file</label><textarea id="ac" rows="20" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre">${esc(cur.content)}</textarea></div>
     <p class="err" id="ae" role="alert"></p>
     <div class="row" style="justify-content:flex-end"><button class="btn" id="acn">Cancel</button><button class="btn primary" id="asv">Save</button></div>`);
   const q = s => m.el.querySelector(s);
