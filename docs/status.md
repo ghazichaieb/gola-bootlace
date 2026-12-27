@@ -1,13 +1,13 @@
 # Project status
 
-Kept short on purpose. Last checked against the code, `git log` and the issues on 2026-10-29 (main at the commit that added this page). The history is in
+Kept short on purpose. Last checked against the code, `git log` and the issues on 2026-12-27 (release 0.6.0). The history is in
 [CHANGELOG.md](../CHANGELOG.md); the reasoning is in [architecture.md](architecture.md); what was tested is in [compatibility.md](compatibility.md).
 
 ## Where things stand
 
-- **Latest release:** 0.5.1 (2026-10-30): the update command lists the changes for an installation that ran a pre-release (and drops a trailing comma from the lines), the Server page no longer reads like an error about the own-key way, Windows set-up names the devices without a driver when it cannot reach the share, and the library's drivers are loaded again after `wpeinit` and logged. Before it: 0.5.0 (2026-10-29), the Secure Boot route built into the program and boot entries that survive a restart (#75, @omar-akermi).
-- **Latest pre-release:** 0.5.2-rc.3 (2026-10-31): `-offer-delay` (an experiment for PCs with a Realtek network chip that never accept the offers, #51), on top of rc.2 (2026-10-30): the built-in Secure Boot shim is signed with both Microsoft CAs (2011 and 2023), and rc.1's Windows PE driver loading (the folder test that skipped the drivers is gone); the ExpertBook still refuses the shim ("Invalid signature"), and its key database shows why: it holds only the Windows CA, neither Microsoft third-party UEFI CA (2011 or 2023), so no shim can pass on it (2026-10-31, see compatibility.md). The Windows PE driver loading (rc.1) was confirmed on it by the owner on 2026-10-31: the Intel network card works in Windows Setup through the `native:` rule. Its only remaining problem is Secure Boot (the shim route), a separate, known limit of that firmware (#10, #79).
-- **Not yet done for that work:** a run of the *built-in* route on a real PC (the same files were measured from a folder) and a look at the Server page in a browser. A release is made by the maintainer only (see CONTRIBUTING.md).
+- **Latest release:** 0.6.0 (2026-12-27): installing without questions for Windows too, library folders with a search, rules that start one entry of an ISO's menu, own-disk start on every UEFI PC, Secure Boot for the HTTP boot entry and for the other ways to start an ISO, and the faults found while every step of the user guide was tried in the program (#98 to #116). It contains the pre-releases 0.5.2-rc.1 to rc.3.
+- **Known limit:** the ASUS ExpertBook B3405CCA refuses the shim: its key database holds only the Windows CA, neither Microsoft third-party UEFI CA, so no shim can pass on it (see compatibility.md, #10, #79). It gets Windows through the `native:` rule.
+- **Not yet done:** a measurement of the start of Windows over TFTP on a real PC (#77), and `-offer-delay` on the PCs with a Realtek chip (#51). A release is made by the maintainer only (see CONTRIBUTING.md).
 - **Branches:** `main` is the only line that matters. `sb10` is the Secure Boot prototype of 0.5.0-rc.1, kept for reference, not to be merged.
 - **Pull requests:** none open. #75 (restore configured boot entries immediately after restart, from @omar-akermi) was reviewed, changed by its author as asked, and merged (item 2 of #70).
 
@@ -15,13 +15,13 @@ Kept short on purpose. Last checked against the code, `git log` and the issues o
 
 | Group | Issues | State |
 |---|---|---|
-| Secure Boot | #10, #73 | #10: ARM64 and a real-PC run of the built-in files are open; the built-in shim is now the project's re-signed release (2011 and 2023), waiting for a run on a PC that trusts only the 2023 CA (the ExpertBook turned out to trust neither third-party CA, so it cannot be that PC). #73: could not be reproduced in-process; waiting for the next real-PC run |
+| Secure Boot | #10 | #10: ARM64 and a real-PC run of the built-in files are open; the built-in shim is now the project's re-signed release (2011 and 2023), waiting for a run on a PC that trusts only the 2023 CA (the ExpertBook turned out to trust neither third-party CA, so it cannot be that PC). #73: could not be reproduced in-process; waiting for the next real-PC run |
 | Real-PC faults | #51 (ASUS P8Z77-V LX UEFI freeze), #57 (Pop!_OS 24.04 on an ASUS X299) | waiting for a packet capture (#51) and a test with a newer Pop!_OS image (#57) |
-| Boot menu | #35, #70, #72 | #35: entries are offered and manageable per ISO; the rest is items 1, 3, 4 and 5 of #70 (item 2, entries right after a restart, is done by #75) and entries of systems with their own rules. #72: a button to reopen the first-start guide |
-| Unattended and Windows | #17, #18, #16 | #17: groups of PCs and end-to-end kickstart/AutoYaST runs are missing. #18: drivers and check bypass done and verified; kept open for the parts listed in its last comment. #16: low priority by decision |
+| Boot menu | #82 | group the ISOs of the menu by library folder |
+| Unattended and Windows | #18, #16, #95 | #18: drivers and check bypass done and verified; kept open for the parts listed in its last comment. #16: low priority. #95: the old Setup may crash on older PCs with some images |
 | Network boot variants | #19, #29, #30, #9 | #19: UEFI HTTP boot answered, untested on real firmware. #29: only stage 1 (dual-stack web port). #30: assessed, recommended not to build. #9: FreeBSD hand-off, OpenBSD, real-PC runs |
 | Features with a first part done | #22, #23, #24, #25 | groups/model rules, Wake button (no schedules), per-ISO boot password (no whole-menu password), per-PC history (no "did it work" report) |
-| Later | #26, #33, #49, #50, #34 | persistence (deferred), Windows service and installer, signed releases and more package formats, community-scripts submission, the pre-release audit |
+| Later | #26, #33, #49, #50, #83, #89 to #96 | persistence (deferred), Windows service and installer, more package formats, community-scripts submission, several PCs at once on the PCs page, and new features. #34 (audit) has its fourth pass in its comments |
 
 ## Building and testing
 

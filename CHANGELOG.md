@@ -5,6 +5,8 @@ program is not yet in its final form and any release may change how it is set up
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-27
+
 - **Windows without questions, for one PC or for every PC that starts an ISO (#99, #100, #112).** The Windows template is back in the Linux builds and leads to a local account instead of a Microsoft one (#114), and the choice *Unattended install* is now on Windows ISOs too. An empty file is refused, and a password still missing from a template is pointed out.
 - **Answer files work on PCs with two network cards (#103, #109, #111).** Windows Setup finds its file, and Debian's installer no longer asks which card to use.
 - **Editing an answer file (#113, #87).** Only passwords are hidden, long lines wrap, and the buttons stay in the window.
@@ -27,6 +29,12 @@ program is not yet in its final form and any release may change how it is set up
 - **Server page: no more "cannot be read" about a folder that is not in use (#86).**
 - **Boot entries (#70).** A hidden entry cannot be the default, and answer files also work with ISOs whose boot line has a lone `--`.
 - **Proxmox script: 32 GB when the ISOs stay in the container (#110).** It proposed 8 GB, where a Windows ISO never fitted.
+
+From the pre-releases 0.5.2-rc.1 to rc.3:
+
+- **The drivers of the library are loaded in Windows' set-up environment.** The step skipped every driver without a word, so a PC could have no network card there.
+- **The built-in Secure Boot shim is signed with both Microsoft keys (2011 and 2023)**, for PCs that no longer trust the older one.
+- **`-offer-delay` (`BOOTLACE_OFFER_DELAY`), an experiment (#51)** for PCs with a Realtek network chip that never accept an offer. Off by default.
 
 ## 0.5.2-rc.3 - 2026-10-31
 
