@@ -97,3 +97,13 @@ test('the breadcrumb, the folder icons and the search box are marked up for a sc
   assert.ok(/<input type="search" id="lsearch"[^>]*aria-label="Search the whole library"/.test(html));
   assert.ok(/data-mv="\$\{p\}"[^>]*aria-label="Move /.test(html) && /data-ren="\$\{p\}"[^>]*aria-label="Rename /.test(html), 'row buttons name their item');
 });
+
+test('a switch says On or Off in words, readable in both themes (#81)', () => {
+  assert.match(css, /\.switch span::before\{content:"Off";[^}]*color:#111\}/);
+  assert.match(css, /\.switch input:checked \+ span::before\{content:"On";[^}]*color:var\(--accent-text\)\}/);
+  for (const marker of [':root{', ':root[data-theme="dark"]{']) {
+    const t = Object.assign(tokens(':root{'), tokens(marker));
+    assert.ok(contrast('#111111', t.field) >= 4.5, `Off: ${contrast('#111111', t.field).toFixed(2)}`);
+    assert.ok(contrast(t['accent-text'], t.accent) >= 4.5, `On: ${contrast(t['accent-text'], t.accent).toFixed(2)}`);
+  }
+});

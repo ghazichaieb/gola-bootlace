@@ -32,6 +32,10 @@ header.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom
 .brand small{font-weight:500;color:var(--muted);font-size:12px}
 nav{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
+/* an end of the page list that has more pages behind it fades out (see fadeNav) */
+nav.more-l{mask-image:linear-gradient(to right,transparent,#000 44px)}
+nav.more-r{mask-image:linear-gradient(to left,transparent,#000 44px)}
+nav.more-l.more-r{mask-image:linear-gradient(to right,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 nav button{background:none;border:0;padding:9px 13px;min-height:44px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600;white-space:nowrap}
 nav button:hover{background:var(--panel2);color:var(--text)}
 nav button[aria-current="page"]{color:var(--accent-fg);background:var(--accent-soft)}
@@ -79,16 +83,20 @@ table.rt td.nowrap{white-space:nowrap;overflow-wrap:normal}
 td.mono{overflow-wrap:anywhere}
 .hint{color:var(--muted);font-size:13px;margin:4px 0 0}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label.row{flex-wrap:nowrap}
 details.more{position:relative}
-details.more>summary{list-style:none;cursor:pointer;display:inline-block}
+details.more>summary{list-style:none;cursor:pointer;display:inline-flex}
 details.more>summary::-webkit-details-marker{display:none}
 details.more[open]>.morebox{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-.switch{position:relative;display:inline-block;width:46px;height:26px;flex:none}
+.switch{position:relative;display:inline-block;width:62px;height:26px;flex:none}
 .switch input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .switch span{position:absolute;inset:0;background:var(--field);border-radius:99px;transition:.15s;pointer-events:none}
 .switch span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.15s}
+/* the state in words, so that it does not hang on the colour alone */
+.switch span::before{content:"Off";position:absolute;right:9px;top:0;font-size:12px;font-weight:700;line-height:26px;color:#111}
+.switch input:checked + span::before{content:"On";left:11px;right:auto;color:var(--accent-text)}
 .switch input:checked + span{background:var(--accent)}
-.switch input:checked + span::after{transform:translateX(20px)}
+.switch input:checked + span::after{transform:translateX(36px)}
 .switch input:focus-visible + span{outline:3px solid var(--focus);outline-offset:2px}
 .login{max-width:380px;margin:12vh auto 0}
 .login .brand{justify-content:center;margin-bottom:16px;font-size:20px}
@@ -146,13 +154,16 @@ td.k{color:var(--muted);white-space:nowrap}
 @media (max-width:640px){
   .bar{padding:8px 12px;gap:8px}
   nav{order:3;flex-basis:100%}
+  .brand small{display:block}
+  .tools{margin-inline-start:auto}
   h1{font-size:20px}
   table.rt thead{display:none}
   table.rt tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
   table.rt tr:last-child{border-bottom:0}
   table.rt td{display:block;border:0;padding:4px 6px}
   table.rt td[data-l]::before{content:attr(data-l);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
-  table.rt td.hide-s{display:block}
+  table.rt td.hide-s{display:flex;align-items:baseline;gap:8px}
+  table.rt td.hide-s[data-l]::before{flex:0 0 90px}
   table.rt td:empty{display:none}
   table.rt td{overflow-wrap:anywhere}
   table.rt td.k,table.rt td.nowrap{white-space:normal;overflow-wrap:anywhere}
@@ -243,6 +254,24 @@ function pcRuleWarning(p, isos = state.isos, windowsTool = state.windowsTool) {
   if (kind !== "iso" || !iso || iso.family !== "Windows setup" || !(p.shimRefused || (p.options && p.options.secureBoot))) return "";
   return "This rule starts Windows through iPXE, which Secure Boot does not allow. Choose \"Install ..., once (works with Secure Boot)\" instead.";
 }
+/** What is said about the added Windows drivers next to a rule that starts the Windows ISO `iso`, given the settings of /api/tuning: "" when none are there and none are asked for. */
+function driversNote(iso, tuning) {
+  if (!iso || iso.family !== "Windows setup") return "";
+  const own = iso.name.split("/").pop().replace(/\.iso$/i, "").toLowerCase();
+  const n = (tuning.driverFolders || []).filter(f => f.all || f.name.toLowerCase() === own).reduce((sum, f) => sum + f.packages, 0);
+  const packages = `${n} driver package${n === 1 ? "" : "s"}`;
+  if (!(tuning.setupChecks && tuning.setupChecks.drivers)) return n ? `${packages} in the library, not added` : "";
+  return n ? `Adds ${packages}` : "Adding drivers is on, but the library has none for this ISO";
+}
+const DEBUG_SWITCHES = [
+  ["verbose", "Verbose start-up", "shows the messages of the start-up instead of hiding them, to see where an ISO stops"],
+  ["serial", "Serial console", "also sends the text to the PC's first serial port (115200 baud)"],
+  ["shell", "Debug shell", "stops at a command line before the system goes on, to look around; type exit to go on. For Proxmox VE, Fedora and its relatives, Debian live and Ubuntu: others ignore it"],
+];
+/** The three debug switches in words, as a list. */
+const debugHelp = () => `<ul class="hint" style="padding-inline-start:18px;margin-bottom:12px">${DEBUG_SWITCHES.map(([, name, text]) => `<li><b>${name}</b> ${text}.</li>`).join("")}</ul>`;
+/** The tick boxes of the debug switches; `attrs(kind)` gives each box its attributes, `debug` says which are on. */
+const debugBoxes = (debug, attrs) => DEBUG_SWITCHES.map(([kind, name]) => `<label class="row small" style="margin:0;font-weight:500"><input type="checkbox" ${attrs(kind)} ${debug && debug[kind] ? "checked" : ""}> ${name}</label>`).join("\n        ");
 /** What "Forget this PC" removes for a row of /api/pcs, as phrases for the confirmation: the rule, the name, the kernel options, the Secure Boot choices, the answer file choice and the history, only those the PC has. */
 function forgetItems(p) {
   const o = p.options || {};
@@ -329,6 +358,19 @@ function syncGuideTab() {
   if (state.setupDone === true && i >= 0) views.splice(i, 1);
 }
 
+/** Fades the ends of the page list that have more pages behind them: on a phone the list is wider than the screen and nothing else would say so. */
+function fadeNav(nav) {
+  nav.classList.toggle("more-l", nav.scrollLeft > 4);
+  nav.classList.toggle("more-r", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+}
+/** Scrolls the page list so that the page shown is in the middle of it, and keeps its fades right while it is scrolled. */
+function showCurrentTab(nav) {
+  const tab = nav.querySelector('[aria-current="page"]');
+  if (tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+  nav.addEventListener("scroll", () => fadeNav(nav), { passive: true });
+  fadeNav(nav);
+}
+
 function render() {
   clearTimers();
   const app = $("#app");
@@ -343,6 +385,7 @@ function render() {
   <main id="page" tabindex="-1"></main>
   <footer>Gola Bootlace, by <a href="https://gola.tn" target="_blank" rel="noopener">Gola Services</a>. Copyright (c) 2026 Gola Services SUARL. GPL-3.0-or-later.</footer>`;
   app.querySelectorAll("nav button").forEach(b => b.onclick = () => { navigate(b.dataset.v); });
+  showCurrentTab(app.querySelector("nav"));
   $("#theme").onclick = toggleTheme;
   $("#out").onclick = guard(async () => { await api("/api/logout", "POST", {}); state.authed = false; render(); });
   if (state.setupDone === undefined) { // the first-start guide is offered first, until it is finished or skipped
@@ -1084,9 +1127,7 @@ async function pageISOs() {
     await loadCommon(api);
     $("#isotable").innerHTML = state.isos.length ? `<table class="rt"><thead><tr><th>Name in the menu</th><th class="hide-s">Starts as</th><th class="hide-s">Size</th><th>In the menu</th><th>Starts by itself</th></tr></thead><tbody>${state.isos.map(i => `<tr>
       <td data-l="Name in the menu"><input class="inline" type="text" value="${esc(i.title)}" data-id="${i.id}" data-orig="${esc(i.original)}" aria-label="Name of ${esc(i.original)} in the menu" maxlength="120"><div class="muted small mono">${isoPathHTML(i.name)}</div><div class="row small" style="gap:8px;margin-top:4px">${i.protected ? `<span class="badge warn" title="The menu asks for a password before it starts this ISO">password</span><button class="btn small" data-pwclear="${i.id}">Remove the password</button>` : `<button class="btn small" data-pwset="${i.id}" title="Ask for a password in the menu before this ISO starts">Set a password ...</button>`}</div>${i.method === "recognised" && !/^(Windows|Disk image|Proxmox)/.test(i.family || "") ? `<input class="inline small" type="text" value="${esc(i.args || "")}" data-args="${i.id}" placeholder="Extra kernel arguments (optional)" aria-label="Extra kernel arguments for ${esc(i.title)}" maxlength="300">
-        <div class="row small" style="gap:14px;margin-top:4px"><label class="row small" style="margin:0;font-weight:500" title="Takes out quiet, splash and rhgb and turns the kernel's messages up (loglevel=7 debug): for finding why an ISO does not start"><input type="checkbox" data-debug="${i.id}" data-kind="verbose" ${i.debug && i.debug.verbose ? "checked" : ""}> Verbose start-up</label>
-        <label class="row small" style="margin:0;font-weight:500" title="Also sends the console to the first serial port (115200 baud)"><input type="checkbox" data-debug="${i.id}" data-kind="serial" ${i.debug && i.debug.serial ? "checked" : ""}> Serial console</label>
-        <label class="row small" style="margin:0;font-weight:500" title="Stops the start-up at a shell before the system goes on, to look around (network, disks, logs). Works for Proxmox VE, Fedora and the other dracut systems, Debian live and Ubuntu; other systems have no such word and ignore it. Type exit (or press Ctrl+D) to carry on."><input type="checkbox" data-debug="${i.id}" data-kind="shell" ${i.debug && i.debug.shell ? "checked" : ""}> Debug shell</label></div>
+        <div class="row small" style="gap:14px;margin-top:4px">${debugBoxes(i.debug, kind => `data-debug="${i.id}" data-kind="${kind}"`)}</div>
         <details class="small" style="margin-top:4px"><summary>Show the commands a PC gets</summary><pre class="mono small" style="white-space:pre-wrap;word-break:break-all;margin:6px 0 0">${esc((i.commands || []).join("\n"))}</pre></details>
         ${i.ways && i.ways.length ? `<details class="small" style="margin-top:4px"><summary>${i.ways.length} other way${i.ways.length === 1 ? "" : "s"} to start it (from its own boot menu)</summary><ul class="small" style="margin:6px 0 0 18px;padding:0">${i.ways.map(w => `<li>${esc(w.title)}${w.special ? ' <span class="muted">(special)</span>' : ""}</li>`).join("")}</ul><div class="muted small">A PC reaches them from the menu line "Other ways to start an ISO".</div><button class="btn small" data-entries="${i.id}" style="margin-top:6px">Manage entries ...</button></details>` : ""}
 ` : ""}
@@ -1095,6 +1136,7 @@ async function pageISOs() {
       <td class="hide-s" data-l="Size">${bytes(i.size)}</td>
       <td data-l="In the menu"><label class="switch"${i.hiddenByRule ? ' title="Hidden by a pattern on the Menu page"' : ""}><input type="checkbox" data-hide="${i.id}" ${i.hidden ? "" : "checked"} ${i.hiddenByRule ? "disabled" : ""} aria-label="Show ${esc(i.title)} in the menu"><span></span></label>${i.hiddenByRule ? `<div class="muted small">by a pattern</div>` : ""}</td>
       <td data-l="By itself"><label class="row small" style="margin:0;font-weight:500"><input type="radio" name="dflt" data-dflt="${i.id}" ${state.defaultAction === "iso:" + i.id ? "checked" : ""}> this one</label></td></tr>`).join("")}</tbody></table>
+      <details class="small" style="margin:10px"><summary>What Verbose start-up, Serial console and Debug shell do</summary>${debugHelp()}</details>
       <div style="margin:10px"><div class="small" style="font-weight:600">What starts by itself when nobody chooses in the menu</div>
         <label class="row small" style="margin:4px 0;font-weight:500"><input type="radio" name="dflt" data-dflt-other="local" ${state.defaultAction === "local" ? "checked" : ""}> The PC's own disk (the PC carries on as if Bootlace was not there)</label>
         <label class="row small" style="margin:4px 0;font-weight:500"><input type="radio" name="dflt" data-dflt-other="" ${!state.defaultAction ? "checked" : ""}> Nothing: the menu waits for a choice</label>
@@ -1257,7 +1299,7 @@ function pcPageSize() {
 async function pagePCs() {
   const page = $("#page");
   const { request: api, repeat: every, current } = viewScope(page);
-  const view = { size: pcPageSize(), offset: 0, q: "", total: 0 };
+  const view = { size: pcPageSize(), offset: 0, q: "", total: 0, tuning: {} };
   page.innerHTML = `<h1>PCs</h1><p class="muted small">PCs that started from the network and asked for a boot file or a menu. A PC that asked for a boot file but never for the menu may be one whose Secure Boot refuses iPXE. A rule sends one PC somewhere without showing it the menu: for example always to its own disk, or straight into an installer.</p>
   <div class="card tablewrap"><div class="row" style="padding:12px 14px;justify-content:space-between">
     <input id="pq" class="inline" type="search" placeholder="Search by name, address, model or note" style="max-width:320px" aria-label="Search the PCs">
@@ -1303,11 +1345,11 @@ async function pagePCs() {
     if (document.activeElement !== $("#adays")) $("#adays").value = set.pcDays;
     $("#ract").innerHTML = actionOptions("local", false);
     $("#pctable").innerHTML = state.pcs.length ? `<table class="rt"><thead><tr><th>PC</th><th class="hide-s">Address</th><th class="hide-s">Last seen</th><th class="hide-s">Doing</th><th>What it does at start</th><th></th></tr></thead><tbody>${state.pcs.map(p => `<tr>
-      <td><strong>${esc(p.name || [p.manufacturer, p.product].filter(Boolean).join(" ") || "Unknown PC")}</strong>${p.name && (p.manufacturer || p.product) ? `<div class="small muted">${esc([p.manufacturer, p.product].filter(Boolean).join(" "))}</div>` : ""}<div class="muted small mono">${esc(p.mac)}</div>${(s => `<div><span class="badge ${s.cls}" title="${esc(s.title)}">${esc(s.text)}</span></div>`)(pcStatus(p))}${!p.name && (p.hostname || p.asset) ? `<div class="small muted">Offers the name <button class="btn small" data-take="${esc(p.mac)}" data-offer="${esc(p.hostname || p.asset)}" aria-label="Use the name ${esc(p.hostname || p.asset)} for ${esc(p.mac)}">${esc(p.hostname || p.asset)}</button></div>` : ""}${p.rule && p.rule.note ? `<div class="small">${esc(p.rule.note)}</div>` : ""}${p.hint ? `<div class="small" style="color:var(--warn);font-weight:600">${esc(p.hint)}</div>` : ""}</td>
-      <td class="hide-s mono small nowrap" data-l="Address">${esc(p.ip || "")}<div>${p.platform === "efi" ? "UEFI" : p.platform === "pcbios" ? "BIOS" : ""}</div></td>
+      <td><strong>${esc(p.name || [p.manufacturer, p.product].filter(Boolean).join(" ") || "Unknown PC")}</strong>${p.name && (p.manufacturer || p.product) ? `<div class="small muted">${esc([p.manufacturer, p.product].filter(Boolean).join(" "))}</div>` : ""}<div class="muted small mono">${esc(p.mac)}</div>${(s => `<div><span class="badge ${s.cls}" title="${esc(s.title)}">${esc(s.text)}</span></div>`)(pcStatus(p))}${!p.name && (p.hostname || p.asset) ? `<div class="small muted">Offers the name <button class="btn small" data-take="${esc(p.mac)}" data-offer="${esc(p.hostname || p.asset)}" aria-label="Use the name ${esc(p.hostname || p.asset)} for ${esc(p.mac)}">${esc(p.hostname || p.asset)}</button></div>` : ""}${p.rule && p.rule.note ? `<div class="small">${esc(p.rule.note)}</div>` : ""}${p.hint ? `<details class="small"><summary>Why, and what to do</summary><div style="color:var(--warn)">${esc(p.hint)}</div></details>` : ""}</td>
+      <td class="hide-s mono small nowrap" data-l="Address">${esc(p.ip || "")}${p.platform === "efi" ? "<div>UEFI</div>" : p.platform === "pcbios" ? "<div>BIOS</div>" : ""}</td>
       <td class="hide-s small nowrap" data-l="Last seen">${p.lastSeen && !p.lastSeen.startsWith("0001") ? ago(p.lastSeen) : "not seen yet"}</td>
       <td class="hide-s small" data-l="Doing">${esc(p.lastAction || "")}</td>
-      <td data-l="What it does at start"><select class="inline" data-mac="${esc(p.mac)}" aria-label="What ${esc(p.mac)} does at start">${actionOptions(p.rule ? p.rule.action : "menu")}</select>${pcRuleWarning(p) ? `<div class="small" role="note" style="color:var(--warn);font-weight:600">${esc(pcRuleWarning(p))}</div>` : ""}</td>
+      <td data-l="What it does at start"><select class="inline" data-mac="${esc(p.mac)}" aria-label="What ${esc(p.mac)} does at start">${actionOptions(p.rule ? p.rule.action : "menu")}</select>${pcRuleWarning(p) ? `<div class="small" role="note" style="color:var(--warn);font-weight:600">${esc(pcRuleWarning(p))}</div>` : ""}${(note => note ? `<div class="small muted">${esc(note)} (<a href="#menu">Menu page</a>)</div>` : "")(p.rule ? driversNote(state.isos.find(i => i.id === p.rule.action.split(/[:@]/)[1]), view.tuning) : "")}</td>
       <td><div class="row" style="gap:6px;min-width:14em"><button class="btn small" data-name="${esc(p.mac)}" aria-label="Name ${esc(p.mac)}">${p.name ? "Rename" : "Name"}</button>${(p.history || []).length ? `<button class="btn small" data-history="${esc(p.mac)}" aria-label="History of ${esc(p.mac)}">History</button>` : ""}${p.rule ? `<button class="btn small danger" data-del="${esc(p.mac)}" aria-label="Remove the rule of ${esc(p.mac)}">Remove rule</button>` : ""}<details class="more"><summary class="btn small">More</summary><div class="morebox"><button class="btn small" data-kopt="${esc(p.mac)}" title="Extra kernel arguments and debug switches for every ISO this PC starts" aria-label="Kernel options of ${esc(p.mac)}">${p.options ? "Kernel options ✓" : "Kernel options"}</button>${state.secureBoot === "pcs" ? `<button class="btn small" data-sb="${esc(p.mac)}" title="This PC has UEFI Secure Boot on: its network boot goes through a signed shim (with your own key, the key has to be enrolled in the PC once)" aria-pressed="${p.options && p.options.secureBoot ? "true" : "false"}" aria-label="Secure Boot route of ${esc(p.mac)}">${p.options && p.options.secureBoot ? "Secure Boot route ✓" : "Secure Boot route"}</button>` : ""}${p.shimFallback && (p.shimFallback.state === "offered" || p.shimFallback.state === "off") ? `<button class="btn small" data-sf="${esc(p.mac)}" data-on="${p.shimFallback.state === "off"}" title="This PC's firmware refuses the Secure Boot shim. With the offer on, its next network boot starts the only Windows ISO with Windows' own boot manager (no menu, no Linux)" aria-label="${p.shimFallback.state === "off" ? "Turn on" : "Turn off"} the Windows offer of ${esc(p.mac)}">${p.shimFallback.state === "off" ? "Turn on the Windows offer" : "Turn off the Windows offer"}</button>` : ""}<button class="btn small" data-wake="${esc(p.mac)}" title="Send a Wake-on-LAN packet" aria-label="Wake ${esc(p.mac)}">Wake</button><button class="btn small danger" data-forget="${esc(p.mac)}" title="Remove this PC with its rule, name, options and history" aria-label="Forget this PC ${esc(p.mac)}">Forget this PC</button></div></details></div></td></tr>`).join("")}</tbody></table>` : `<div class="empty">${view.q ? "No PC matches the search." : "No PC has asked for a boot file or a menu yet."}</div>`;
     const pages = Math.max(1, Math.ceil(view.total / view.size)), cur = Math.floor(view.offset / view.size) + 1;
     $("#pager").innerHTML = `<span class="muted small">${view.total ? `${view.offset + 1}–${view.offset + state.pcs.length} of ${view.total}` : "0 PCs"}</span><span class="row" style="gap:6px"><button class="btn small" id="pprev" ${cur <= 1 ? "disabled" : ""}>Previous</button><span class="small">Page ${cur} of ${pages}</span><button class="btn small" id="pnext" ${cur >= pages ? "disabled" : ""}>Next</button></span>`;
@@ -1343,9 +1385,7 @@ async function pagePCs() {
       const p = state.pcs.find(x => x.mac === b.dataset.kopt) || {}, o = p.options || { args: "", debug: {} };
       const m = modal(`<h2>Kernel options of ${esc(p.name || p.mac || b.dataset.kopt)}</h2><p class="muted small">For this PC only, on the kernel line of every ISO it starts from the ISO's own files (not Windows, not a disk image): for a PC whose graphics need <code>nomodeset</code>, or that is being looked at over its serial port. They come after the arguments of the ISO itself and apply from the PC's next start. Leave everything empty to remove them.</p>
         <div class="field"><label for="ka">Extra kernel arguments (optional)</label><input type="text" id="ka" maxlength="300" value="${esc(o.args || "")}" placeholder="nomodeset" autocomplete="off"></div>
-        <div class="row small" style="gap:14px;margin:6px 0"><label class="row small" style="margin:0;font-weight:500" title="Takes out quiet, splash and rhgb, turns the kernel's messages up and adds the debug words of the kind of system"><input type="checkbox" id="kv" ${o.debug && o.debug.verbose ? "checked" : ""}> Verbose start-up</label>
-        <label class="row small" style="margin:0;font-weight:500" title="Also sends the console to the first serial port (115200 baud)"><input type="checkbox" id="ks" ${o.debug && o.debug.serial ? "checked" : ""}> Serial console</label>
-        <label class="row small" style="margin:0;font-weight:500" title="Stops the start-up at a shell before the system goes on, to look around (network, disks, logs). Works for Proxmox VE, Fedora and the other dracut systems, Debian live and Ubuntu; other systems have no such word and ignore it. Type exit (or press Ctrl+D) to carry on."><input type="checkbox" id="kh" ${o.debug && o.debug.shell ? "checked" : ""}> Debug shell</label></div>
+        <div class="row small" style="gap:14px;margin:6px 0">${debugBoxes(o.debug, kind => `id="k-${kind}"`)}</div>${debugHelp()}
         ${(state.answers || []).length || o.answer ? `<div class="field"><label for="kans">Unattended install for this PC</label><select id="kans">${answerOptions(o.answer || "", "Follow the ISO's setting", true)}</select><p class="hint" style="margin:4px 0 0">An answer file makes the installer of an ISO ask nothing, and it may erase the PC's disks. Files are kept on the Unattended page.</p></div>` : ""}
         <p class="err" id="ke" role="alert"></p>
         <div class="row" style="justify-content:flex-end"><button class="btn" id="kc">Cancel</button><button class="btn primary" id="kk">Save</button></div>`);
@@ -1355,7 +1395,7 @@ async function pagePCs() {
         try {
           const pick = q("#kans") ? q("#kans").value : (o.answer || "");
           if (pick !== (o.answer || "") && pick && pick !== "none" && !await ask("Install without asking?", `This PC will install with the chosen answer file the next time it starts an ISO from the menu, without asking anything, and the file may erase its disks.${answerNote((state.answers || []).find(a => a.id === pick))}`, "Use it")) return;
-          await api("/api/pcs/" + encodeURIComponent(b.dataset.kopt) + "/options", "PUT", { args: q("#ka").value, debug: { verbose: q("#kv").checked, serial: q("#ks").checked, shell: q("#kh").checked } });
+          await api("/api/pcs/" + encodeURIComponent(b.dataset.kopt) + "/options", "PUT", { args: q("#ka").value, debug: Object.fromEntries(DEBUG_SWITCHES.map(([kind]) => [kind, q("#k-" + kind).checked])) });
           if (pick !== (o.answer || "")) await api("/api/pcs/" + encodeURIComponent(b.dataset.kopt) + "/answer", "PUT", { answer: pick });
           m.close(); toast("Saved: used at the next start of this PC"); await draw();
         } catch (e) { q("#ke").textContent = e.message; }
@@ -1397,7 +1437,7 @@ async function pagePCs() {
     e.preventDefault();
     const s = await api("/api/settings"); await api("/api/settings", "PUT", { menuTimeout: s.menuTimeout, default: s.default, pcDays: parseInt($("#adays").value || "0", 10) }); toast("Saved"); await draw();
   });
-  await guard(draw)();
+  await guard(async () => { view.tuning = await api("/api/tuning"); await draw(); })();
   if (!current()) return;
   await guard(drawGroups)();
   if (!current()) return;
@@ -1557,6 +1597,7 @@ function pageAccount() {
   state.view = pageInAddress() || state.view;
   state.libPath = folderInAddress();
   window.addEventListener("hashchange", onAddressChange);
+  window.addEventListener("resize", () => { const nav = $("header.top nav"); if (nav) fadeNav(nav); });
   try { const s = await fetch("/api/session", { credentials: "same-origin" }).then(r => r.json()); state.authed = !!s.authenticated; state.version = s.version || ""; } catch (e) { state.authed = false; }
   render();
 })();

@@ -21,12 +21,12 @@ and `pcs-dark-after.png` after.
 
 ## Open findings (not changed: they need a design decision)
 
-Checklist of #81 (PCs page first): [x] 1 groups and the warning on a plain Windows rule for a PC known to use Secure Boot, [x] 2 status badge (the "Why?" disclosure and moving the route line to History are still open), [x] 3, [x] 4, [x] 5 (#80), [ ] 6 to 11. Items 1 to 4 were done without a look in a browser.
+Checklist of #81: 1 to 11 are done, and were looked at in Edge at 1366x768 and 390x844, light and dark. What was decided for each is said below, after its proposal.
 
 1. **PCs page: the rule drop-down mixes two kinds of entries** (plain ISO start through iPXE, and "Install ..., once (works with Secure Boot)"), and says nothing when a plain rule is set
    while the Secure Boot route is on. Done (the drop-down has the groups "Start an ISO through iPXE" and "Once, with the PC's own boot loader", and the row shows a warning when a plain Windows rule is set for a PC that refused the shim or has the Secure Boot route). Proposal: group the entries in `<optgroup>` by what they need, mark the Secure Boot ones, show a one-line warning on the row.
 2. **PCs page: repeated and long text per row.** Each "asked for a boot file" row has a four-line hint plus a "Doing" column that repeats the route ("secure boot: shim, then signed iPXE (built in)"),
-   the same for every row. Done in part: each row has a status badge (Refused Secure Boot, Waiting, Seen recently, Not seen lately, Not seen yet). Still open: the "Why?" disclosure and the route line only in History. Proposal: one short status badge per row ("Asked for a boot file", "Took the shim, never started iPXE", "Windows offer"), the explanation behind a "Why?"
+   the same for every row. Done in part: each row has a status badge (Refused Secure Boot, Waiting, Seen recently, Not seen lately, Not seen yet). The long explanation is behind "Why, and what to do". Decided: the *Doing* column keeps the route line, it is short and says how far the PC came. Proposal: one short status badge per row ("Asked for a boot file", "Took the shim, never started iPXE", "Windows offer"), the explanation behind a "Why?"
    disclosure, and the route line only in History.
 3. **PCs page: six buttons per row** (Name, Kernel options, History, Wake, Remove rule, Forget). Done: Name, History and Remove rule stay visible; Kernel options, the Secure Boot route, the Windows offer, Wake and Forget are under "More". Proposal was: keep Name and History visible, move Kernel options, Wake and Forget into a
    "More" menu, and keep "Remove rule" beside the rule drop-down.
@@ -34,14 +34,14 @@ Checklist of #81 (PCs page first): [x] 1 groups and the warning on a plain Windo
 5. **Navigation by address.** `#pcs` and the other addresses are read only when the page loads: there is no `hashchange` handler, so the browser's Back button leaves the interface and a link
    inside the page does not move to a page. Done (#80). Proposal was: listen to `hashchange` and use `history.pushState` for the page buttons.
 6. **First-start guide.** While it is shown no item of the menu is marked as the current page, and a `#pcs` address is ignored until the guide is finished or skipped. Proposal: show it as a banner
-   above the Dashboard instead of replacing the page.
+   above the Dashboard instead of replacing the page. Done another way (#80, #98): the guide is a page of its own, *Start here*, in the page list until it is finished; addresses are followed, and it can be opened again from the Account page.
 7. **Phone width.** The page list scrolls sideways with no sign that "Menu", "Log" and "Account" exist; the PCs page is about 5500 px tall because every row is a card. Proposal: a fade or arrow at
-   the edge of the list; compact rows with the rule drop-down and one "More" button.
-8. **Switches and selects have no visible state text**; the on/off switch relies on colour only (red when on). Proposal: a text label ("In the menu" / "Hidden") beside it.
-9. **Rule drop-down on narrow desktop windows** (about 900 px) takes 14 characters and the buttons wrap onto two lines; with finding 3 this becomes one line.
+   the edge of the list; compact rows with the rule drop-down and one "More" button. Done: the page shown is in the middle of the list, an end with more pages behind it fades out, the version is under the name so that the buttons stay on the first line, and the address, the time and what a PC is doing take one line each.
+8. **Switches and selects have no visible state text**; the on/off switch relies on colour only (red when on). Proposal: a text label ("In the menu" / "Hidden") beside it. Done: every switch says On or Off.
+9. **Rule drop-down on narrow desktop windows** (about 900 px) takes 14 characters and the buttons wrap onto two lines; with finding 3 this becomes one line. Done with 3.
 10. **Windows set-up drivers**: the tick and the folder are in the Tuning block of the Server page, far from the Windows rule (from the issue). Proposal: show the state next to a Windows rule and
-    link to the setting.
-11. **Server page, Secure Boot block, locked settings** greyed without saying which option or file locks them (from the issue).
+    link to the setting. Done: a rule that starts Windows says how many driver packages of the library are added, or that they are there and not added, with a link to the Menu page, where the setting is now.
+11. **Server page, Secure Boot block, locked settings** greyed without saying which option or file locks them (from the issue). Done: the line under a locked setting names the options and the environment variables that can have set it.
 12. **Screenshots not covered**: the ISOs and Library pages were seen only empty (no ISO in the throw-away library), and the Windows-native offer ("offered", "choose") could not be reproduced without a
     Windows ISO, so only the "none" state (no suitable ISO) was seen.
 
@@ -51,7 +51,7 @@ The interface has no custom tooltip: every hint is a `title` attribute (the debu
 button), which the browser places and keeps inside the screen. Nothing needs a clamp today. Limits to keep in mind: a `title` is not shown on a phone or by keyboard, so no instruction may
 exist only there (the debug switches' explanations do also appear in the documentation, but not on the page); a future custom tooltip must be positioned with an explicit clamp to the
 viewport (`left`/`top` limited to `[8, innerWidth - width - 8]`), use logical properties (`inset-inline-start`) so that it also works right to left, and be reachable by keyboard focus.
-Proposal: replace the three long `title` explanations by a visible one-line hint under the switches.
+Done: the three explanations are in the Kernel options window, and once under the table of the ISOs page.
 
 ## Contrast and states (measured)
 

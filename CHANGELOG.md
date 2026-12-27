@@ -17,11 +17,12 @@ program is not yet in its final form and any release may change how it is set up
 - **A server without `wimtools` says so (#108)** next to the rules and drivers that need it. Until now the PC stopped with error 0xc000000f.
 - **Library: folders.** One folder at a time, with a path, a search over the whole library, and *Move* to a folder chosen from a list. A folder that is a link out of the library is no longer listed.
 - **A rule can start one entry of an ISO's own boot menu (#35)**, such as safe graphics or rescue.
-- **PCs page: easier to read (#78, #81, #84, #97).** A badge says how each PC is doing, the less used buttons are under *More*, and *Forget this PC* is on every row and forgets everything. The server's own check is no longer listed as a PC.
+- **PCs page: easier to read (#78, #81, #84, #97).** A badge says how each PC is doing, the less used buttons are under *More*, and *Forget this PC* is on every row and forgets everything. The server's own check is no longer listed as a PC. A rule that starts Windows says whether the drivers of the library are added.
 - **Boot menu: Esc goes back (#106)** instead of ending at an `iPXE>` prompt. Small ISOs show their size in MB (#104).
 - **Menu page: the picture of the menu shows the whole list (#88)**, and the box for ISOs to keep out looks like the others (#107).
 - **Backups: restoring one without passwords keeps the answer files (#102).** They were deleted without a word. The comparison before a restore also counts boot-entry settings (#70).
 - **Web interface: Back, Forward, reload and copied links stay on the page (#80).** Better contrast, no sideways scrolling on a phone (#78), and the Tab key stays inside a dialog (#70).
+- **Switches say On or Off, and the debug switches are explained on the page (#81).** On a phone, the page list shows that it goes on.
 - **First steps (#72, #98).** The guide can be opened again from the Account page, its checks say why one was skipped, and a wrong password is said next to the field.
 - **Server page: no more "cannot be read" about a folder that is not in use (#86).**
 - **Boot entries (#70).** A hidden entry cannot be the default, and answer files also work with ISOs whose boot line has a lone `--`.

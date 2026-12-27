@@ -364,3 +364,32 @@ test('the ISOs page offers the answer file for every ISO whose installer reads o
  assert.doesNotMatch(table.innerHTML,/data-answer="tiny"/);
  assert.doesNotMatch(table.innerHTML,/data-args="win"/,'a Windows ISO has no kernel arguments');
 });
+
+test('a rule that starts Windows says what happens with the drivers of the library (#81)', () => {
+  const f = fixture();
+  const note = (iso, tuning) => { f.context.iso = iso; f.context.tuning = tuning; return f.run('driversNote(iso, tuning)'); };
+  const win = {id: 'a', name: 'windows/Win11.ISO', family: 'Windows setup'};
+  const folders = [{name: 'all', all: true, packages: 2}, {name: 'win11', packages: 1}, {name: 'Win10', packages: 7}];
+  assert.equal(note(win, {driverFolders: folders, setupChecks: {drivers: true}}), 'Adds 3 driver packages', 'the ones for every ISO and its own');
+  assert.equal(note(win, {driverFolders: folders.slice(1), setupChecks: {}}), '1 driver package in the library, not added');
+  assert.match(note(win, {driverFolders: [folders[2]], setupChecks: {drivers: true}}), /has none for this ISO/);
+  assert.equal(note(win, {driverFolders: [], setupChecks: {}}), '', 'nothing to say');
+  assert.equal(note(win, {}), '');
+  assert.equal(note({...win, family: 'Debian installer'}, {driverFolders: folders, setupChecks: {drivers: true}}), '');
+  assert.equal(note(undefined, {driverFolders: folders}), '', 'an ISO that is gone');
+});
+test('the debug switches are explained in words on the page, for each of them (#81)', () => {
+  const f = fixture();
+  const help = f.run('debugHelp()'), boxes = f.run('debugBoxes({serial: true}, kind => `data-kind="${kind}"`)');
+  for (const name of ['Verbose start-up', 'Serial console', 'Debug shell']) { assert.ok(help.includes(`<b>${name}</b> `), name); assert.ok(boxes.includes(`> ${name}</label>`), name); }
+  assert.match(boxes, /data-kind="serial" checked/);
+  assert.doesNotMatch(boxes, /data-kind="(verbose|shell)" checked/);
+});
+test('the page list says on which side it has more pages (#81)', () => {
+  const f = fixture();
+  const fades = nav => { const on = {}; f.context.nav = {clientWidth: 300, scrollWidth: 700, classList: {toggle: (c, v) => { on[c] = v; }}, ...nav}; f.run('fadeNav(nav)'); return on; };
+  assert.deepEqual(fades({scrollLeft: 0}), {'more-l': false, 'more-r': true});
+  assert.deepEqual(fades({scrollLeft: 200}), {'more-l': true, 'more-r': true});
+  assert.deepEqual(fades({scrollLeft: 400}), {'more-l': true, 'more-r': false});
+  assert.deepEqual(fades({scrollLeft: 0, scrollWidth: 300}), {'more-l': false, 'more-r': false});
+});
