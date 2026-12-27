@@ -160,7 +160,8 @@ var (
 
 // maskLine hides the value in one line that looks like it holds a secret; other lines are returned as they are.
 func maskLine(l string) string {
-	if !secretWord.MatchString(l) {
+	// (passwd/ is the name of Debian's component: passwd/username is no secret, passwd/user-password is)
+	if !secretWord.MatchString(strings.Replace(l, "passwd/", "", 1)) {
 		return l
 	}
 	if strings.Contains(l, Masked) {

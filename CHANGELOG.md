@@ -6,6 +6,9 @@ program is not yet in its final form and any release may change how it is set up
 ## Unreleased
 
 - **A Windows answer file can be attached to a Windows ISO on the ISOs page (#112).** The choice "Unattended install" was missing there; only one PC at a time could get such a file.
+- **Editing an answer file (#113, #87).** Only passwords are hidden: the user name and the full name of a Debian file were starred out too. Long lines wrap, and the buttons stay in the window.
+- **Menu page: the picture of the menu shows the whole list (#88).** Its letters were too large, so lines wrapped and the last ones were missing.
+- **Server page: no more "cannot be read" about a folder that is not in use (#86).** The note on the own-key way appears only when that way is chosen.
 - **Debian answer files: no question about the network card (#111).** On a PC with two cards (a laptop with a cable and Wi-Fi) the installer stopped and asked which one to use. It now takes the one the PC started from.
 - **Proxmox script: 32 GB when the ISOs stay in the container (#110).** It proposed 8 GB, where a Windows ISO never fitted, and asked for the disk before the place of the ISOs. Its last lines no longer say that Secure Boot must be off.
 - **A server without `wimtools` says so (#108).** On the PCs page, next to a rule *Install ..., once (works with Secure Boot)*, and on the Menu page next to the drivers. Until now only the log did, and the PC stopped with error 0xc000000f. Docker, the Proxmox script and the packages bring the tool.

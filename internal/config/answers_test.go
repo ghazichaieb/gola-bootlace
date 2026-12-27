@@ -77,6 +77,9 @@ func TestSecretsInAnswerFilesAreMaskedAndComeBackWhenTheMaskedTextIsSaved(t *tes
 		"d-i passwd/user-password password hunter2",
 		"d-i passwd/root-password-crypted password $6$salt$hash",
 		"#_preseed_V1 password in a comment",
+		"d-i passwd/root-login boolean false",
+		"d-i passwd/username string localadmin",
+		"d-i passwd/root-password-crypted password $1$root$hash",
 		"autoinstall:",
 		"  identity:",
 		"    hostname: lab",
@@ -87,12 +90,12 @@ func TestSecretsInAnswerFilesAreMaskedAndComeBackWhenTheMaskedTextIsSaved(t *tes
 		"<hostname>keep-me</hostname>",
 	}, "\n")
 	masked := MaskAnswer(file)
-	for _, leak := range []string{"hunter2", "$6$salt$hash", "$6$abc$def", "s3cret", "pw1", "topsecret"} {
+	for _, leak := range []string{"hunter2", "$6$salt$hash", "$6$abc$def", "s3cret", "pw1", "topsecret", "$1$root$hash"} {
 		if strings.Contains(masked, leak) {
 			t.Errorf("%q is still shown:\n%s", leak, masked)
 		}
 	}
-	for _, keep := range []string{"{{hostname}}", "hostname: lab", "<hostname>keep-me</hostname>", "--name=ann", "password in a comment"} {
+	for _, keep := range []string{"{{hostname}}", "hostname: lab", "<hostname>keep-me</hostname>", "--name=ann", "password in a comment", "root-login boolean false", "username string localadmin"} {
 		if !strings.Contains(masked, keep) {
 			t.Errorf("%q was masked:\n%s", keep, masked)
 		}

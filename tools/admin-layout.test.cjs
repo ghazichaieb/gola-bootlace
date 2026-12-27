@@ -29,6 +29,17 @@ test('a text box with several lines looks like the other boxes, in both themes (
   assert.ok(box && /background:var\(--panel\)/.test(box[2]) && /border:1px solid var\(--field\)/.test(box[2]));
 });
 
+test('the menu preview sizes its letters by the picture, not by the window, and scrolls a long list (#88)', () => {
+  assert.doesNotMatch(css.match(/\.menu-preview\{([^}]*)\}/)[1], /font-size/, 'cqw on the container itself is a part of what is around it');
+  const inside = css.match(/\.menu-preview \.in\{([^}]*)\}/)[1];
+  assert.match(inside, /font-size:max\(9px,1\.56cqw\)/);
+  assert.match(inside, /overflow:auto/);
+});
+
+test('the box of an answer file wraps long lines and leaves room for the buttons (#87)', () => {
+  assert.match(html, /<textarea id="ac"[^>]*white-space:pre-wrap;max-height:42vh"/);
+});
+
 /** The colour tokens of a block of the stylesheet that starts at `marker`, as {name: "#rrggbb"}. */
 function tokens(marker) {
   const block = css.slice(css.indexOf(marker)).match(/\{([^}]*)\}/)[1];
