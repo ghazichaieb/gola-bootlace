@@ -83,7 +83,9 @@ type Options struct {
 	SecureBootSet func(mode, scope string) (httpd.SecureBootStatus, error)
 	// Wake sends a Wake-on-LAN packet for a PC (a MAC address); without it the PCs page has no Wake button.
 	Wake func(mac net.HardwareAddr) error
-	Logf func(format string, args ...any)
+	// WindowsTool says whether wimlib-imagex is there, which Windows with Secure Boot and the drivers folder need (see package winpe); without it the page takes it for there.
+	WindowsTool func() bool
+	Logf        func(format string, args ...any)
 }
 
 // Admin serves the pages and the API.
@@ -473,13 +475,16 @@ func (a *Admin) status(w http.ResponseWriter, _ *http.Request) {
 	})
 }
 
+// windowsTool is Options.WindowsTool, true when it is not set.
+func (a *Admin) windowsTool() bool { return a.o.WindowsTool == nil || a.o.WindowsTool() }
+
 func (a *Admin) isos(w http.ResponseWriter, _ *http.Request) {
 	infos, err := a.o.Backend.ISOInfos()
 	if err != nil {
 		fail(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"isos": infos, "default": a.o.Store.Get().Default})
+	writeJSON(w, http.StatusOK, map[string]any{"isos": infos, "default": a.o.Store.Get().Default, "windowsTool": a.windowsTool()})
 }
 
 func (a *Admin) isoUpdate(w http.ResponseWriter, r *http.Request) {
@@ -850,7 +855,7 @@ func (a *Admin) selfTest(w http.ResponseWriter, r *http.Request) {
 // tuningGet and tuningSet are the TFTP knobs and the patterns that keep ISOs out of the menu.
 func (a *Admin) tuningGet(w http.ResponseWriter, _ *http.Request) {
 	c := a.o.Store.Get()
-	writeJSON(w, http.StatusOK, map[string]any{"tftpBlockSize": c.Tuning.TFTPBlockSize, "tftpWindow": c.Tuning.TFTPWindow, "hidePatterns": c.HidePatterns, "menuAccent": c.MenuAccent, "accents": config.AccentNames, "setupChecks": c.SetupChecks, "driverFolders": driverFolders(a.o.Library.Path()), "driverLimitMB": winpe.MaxDriverBytes >> 20, "driversFolder": winpe.DriversFolder})
+	writeJSON(w, http.StatusOK, map[string]any{"tftpBlockSize": c.Tuning.TFTPBlockSize, "tftpWindow": c.Tuning.TFTPWindow, "hidePatterns": c.HidePatterns, "menuAccent": c.MenuAccent, "accents": config.AccentNames, "setupChecks": c.SetupChecks, "driverFolders": driverFolders(a.o.Library.Path()), "driverLimitMB": winpe.MaxDriverBytes >> 20, "driversFolder": winpe.DriversFolder, "windowsTool": a.windowsTool()})
 }
 
 func (a *Admin) tuningSet(w http.ResponseWriter, r *http.Request) {

@@ -233,11 +233,13 @@ function pcStatus(p, now = Date.now()) {
   if (!p.count) return { cls: "warn", text: "Waiting", title: "It asked for a boot file but has not loaded the menu" };
   return now - seen < RECENT_MS ? { cls: "ok", text: "Seen recently", title: "It asked for the menu in the last 10 minutes" } : { cls: "", text: "Not seen lately", title: "It has not asked for the menu in the last 10 minutes" };
 }
-/** A warning for a PC whose rule starts a Windows installation through iPXE while the PC is known to use Secure Boot (it refused the shim, or has the Secure Boot route), else "". */
-function pcRuleWarning(p, isos = state.isos) {
-  const id = p.rule && p.rule.action.startsWith("iso:") ? p.rule.action.slice(4) : "";
+const NO_WINDOWS_TOOL = "the program wimlib-imagex is missing on this server. On Debian or Ubuntu: apt install wimtools. No restart needed.";
+/** A warning for a PC whose rule cannot start its Windows installation, else "": "once" on a server without wimlib-imagex, or through iPXE while the PC is known to use Secure Boot (it refused the shim, or has the Secure Boot route). */
+function pcRuleWarning(p, isos = state.isos, windowsTool = state.windowsTool) {
+  const [kind, id] = p.rule ? p.rule.action.split(":") : [];
   const iso = isos.find(i => i.id === id);
-  if (!iso || iso.family !== "Windows setup" || !(p.shimRefused || (p.options && p.options.secureBoot))) return "";
+  if (kind === "native") return windowsTool === false && iso && iso.family === "Windows setup" ? "This will not start yet: " + NO_WINDOWS_TOOL : "";
+  if (kind !== "iso" || !iso || iso.family !== "Windows setup" || !(p.shimRefused || (p.options && p.options.secureBoot))) return "";
   return "This rule starts Windows through iPXE, which Secure Boot does not allow. Choose \"Install ..., once (works with Secure Boot)\" instead.";
 }
 /** What "Forget this PC" removes for a row of /api/pcs, as phrases for the confirmation: the rule, the name, the kernel options, the Secure Boot choices, the answer file choice and the history, only those the PC has. */
@@ -376,7 +378,7 @@ function wireLogin() {
 // ---- dashboard
 async function loadCommon(request = api) {
   const isos = await request("/api/isos");
-  state.isos = isos.isos || []; state.defaultAction = isos.default || "";
+  state.isos = isos.isos || []; state.defaultAction = isos.default || ""; state.windowsTool = isos.windowsTool !== false;
   const answers = await request("/api/answers");
   state.answers = answers.answers || []; state.answerKinds = answers.kinds || []; state.answersSameAddress = !!answers.sameAddress;
 }
@@ -1490,7 +1492,7 @@ async function pageMenu() {
       <div class="row small" style="gap:16px;flex-wrap:wrap">${[["localAccount", "Local account at the first start (no Microsoft account, no network needed)"], ["drivers", "Add the drivers of the library's drivers folder"]].map(([k, t]) => `<label class="row small" style="margin:0;font-weight:500"><input type="checkbox" data-sc="${k}" ${tuning.setupChecks && tuning.setupChecks[k] ? "checked" : ""}> ${t}</label>`).join("")}</div>
       <p class="hint"><b>Local account:</b> Windows 11 asks for a network and a Microsoft account at its first start. With this on, Bootlace gives Setup a small answer file that leaves those pages out: the first start then asks for a name and a password for a local account (seen working on 26H2 with no network at all; the installation pages are untouched and still asked). It is used only when no Windows answer file is attached to the PC or its ISO (put the same settings in your own file otherwise, see the documentation), and a PC set to "No answer file" does not get it.</p>
       <p class="hint"><b>Drivers:</b> driver packages (a folder per package with its .inf, .sys and .cat files) in <code>${esc(tuning.driversFolder || "drivers")}/all/</code> of the library are added to the copy of Windows' start-up image that this server hands out, loaded before Setup starts (so Setup sees a disk or a network card it does not know), and Setup puts them into the Windows it installs. Drivers for one ISO go in <code>${esc(tuning.driversFolder || "drivers")}/&lt;the ISO's file name without .iso&gt;/</code>. The ISO itself is never changed. The start-up image is held in the PC's memory: at most ${tuning.driverLimitMB || 1024} MB of drivers.
-        ${(tuning.driverFolders || []).length ? `<br>Found in the library now: ${(tuning.driverFolders || []).map(f => `<code>${esc(f.name)}</code> (${f.packages} driver package${f.packages === 1 ? "" : "s"}, ${bytes(f.bytes)}${f.all ? ", every ISO" : ""})`).join("; ")}.` : "<br>Nothing found in the library yet."}</p></div>
+        ${(tuning.driverFolders || []).length ? `<br>Found in the library now: ${(tuning.driverFolders || []).map(f => `<code>${esc(f.name)}</code> (${f.packages} driver package${f.packages === 1 ? "" : "s"}, ${bytes(f.bytes)}${f.all ? ", every ISO" : ""})`).join("; ")}.` : "<br>Nothing found in the library yet."}</p>${tuning.windowsTool === false ? `<p class="small" role="note" style="color:var(--warn);font-weight:600">Drivers cannot be added yet: ${NO_WINDOWS_TOOL}</p>` : ""}</div>
     <button class="btn primary">Save</button></form>`);
   $("#tf").onsubmit = guard(async e => {
     e.preventDefault();

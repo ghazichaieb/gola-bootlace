@@ -280,7 +280,7 @@ func serve(args []string, stdout, stderr io.Writer) int {
 			PXE: pxeChecker, Sync: settingsCopy, SecureBootStatus: web.SecureBootStatus, SecureBootSet: web.SetSecureBoot,
 			Wake: func(mac net.HardwareAddr) error {
 				return wol.Send(mac, ip, net.JoinHostPort(wol.Broadcast(ip, maskOf(ip)).String(), "9"), "255.255.255.255:9")
-			}, Version: version.Version, SelfTest: func() selftest.Target {
+			}, Version: version.Version, WindowsTool: func() bool { return winpe.Wimlib(*wimlibFlag) != "" }, SelfTest: func() selftest.Target {
 				t := selftest.Target{IP: ip.String(), HTTP: *httpPort, SMB: *smbPort, NBD: *nbdPort, ISCSI: *iscsiPort}
 				if infos, err := web.ISOInfos(); err == nil && len(infos) > 0 {
 					t.ISOPath = httpd.ISOPath(infos[0].Name)

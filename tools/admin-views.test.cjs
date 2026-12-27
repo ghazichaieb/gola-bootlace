@@ -196,6 +196,15 @@ test('PCs page: warning on a plain Windows rule for a PC known to use Secure Boo
   assert.equal(warn({ shimRefused: true, rule: { action: 'iso:u' } }), '', 'not a Windows ISO');
   assert.equal(warn({ shimRefused: true }), '', 'no rule');
 });
+test('a server without wimlib-imagex says so where Windows is chosen "once" and next to the drivers (#108)', () => {
+  const f = fixture();
+  const isos = [{ id: 'w', family: 'Windows setup' }, { id: 'u', family: 'Ubuntu (casper)' }];
+  const warn = (action, tool) => f.run(`pcRuleWarning(${JSON.stringify({ rule: { action } })}, ${JSON.stringify(isos)}, ${tool})`);
+  assert.match(warn('native:w', false), /apt install wimtools/);
+  assert.equal(warn('native:w', true), '');
+  assert.equal(warn('native:u', false), '', 'Ubuntu does not need the tool');
+  assert.match(source, /tuning\.windowsTool === false \? `<p[^`]*NO_WINDOWS_TOOL/);
+});
 test('PCs page: the Forget question names what goes and nothing else', () => {
   const f = fixture(), ask = p => f.run(`forgetQuestion(${JSON.stringify(p)})`);
   const all = { mac: 'aa:bb:cc:dd:ee:01', name: 'Till', rule: { action: 'local' }, history: [{ what: 'menu' }], options: { args: 'nomodeset', secureBoot: true, answer: 'a1' } };

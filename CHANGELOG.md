@@ -5,6 +5,8 @@ program is not yet in its final form and any release may change how it is set up
 
 ## Unreleased
 
+- **A server without `wimtools` says so (#108).** On the PCs page, next to a rule *Install ..., once (works with Secure Boot)*, and on the Menu page next to the drivers. Until now only the log did, and the PC stopped with error 0xc000000f. Docker, the Proxmox script and the packages bring the tool.
+- **The Windows answer file is also found with *once (works with Secure Boot)* when Windows uses another network card than the one the PC started through (#109).** #103 did that for a start from the menu.
 - **Menu page: the box *Keep these ISOs out of the menu* looks like the other boxes (#107).** It was white and tiny on the dark page.
 - **Esc goes back in the boot menu (#106).** It ended at a bare `iPXE>` prompt with no way out. Now it leaves *Other ways to start an ISO* for the list, and in the list it stops the countdown. The iPXE shell, still a line of the menu, says how to get back to the menu.
 - **"Boot from this PC's own disk" starts the disk on every UEFI PC (#105).** Some PCs stopped at their own boot menu instead, so that a Windows installed over the network did not go on by itself after its restart.

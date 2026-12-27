@@ -158,7 +158,21 @@ func TestTheCommandFileLooksFirstForTheAnswerOfThePCThatAskedForTheMenu(t *testi
 	if first < 0 || own < 0 || first > own {
 		t.Fatalf("the PC's own address must be tried before those Windows shows (%d, %d):\n%s", first, own, c)
 	}
-	if strings.Contains(Cmd(set), "\r\ncall :answer") {
+	if strings.Contains(strings.ReplaceAll(Cmd(set), "\r\ncall :answer %STARTED%", ""), "\r\ncall :answer") {
 		t.Error("a PC the server does not know has no line of its own")
+	}
+}
+
+// A start without a menu, through a card Windows does not use (gola-bootlace#109): the card's address comes from the record of the network start, read before that record is removed.
+func TestTheCommandFileAsksWithTheCardThePCStartedThroughBeforeThoseWindowsShows(t *testing.T) {
+	c := Cmd(set)
+	at := -1
+	for _, part := range []string{`Control\PXE /v BootServerReply`, "\r\nif defined REPLY call :started\r\n", `reg delete HKLM\SYSTEM\CurrentControlSet\Control\PXE /f`,
+		"\r\ncall :answer %STARTED%\r\n", "'ipconfig /all ^|", "\r\ngoto :eof\r\n", "\r\n:started\r\nset STARTED=%REPLY:~56,2%-", "\r\n:answer\r\n"} {
+		i := strings.Index(c, part)
+		if i <= at {
+			t.Fatalf("%q is missing or too early (%d after %d):\n%s", part, i, at, c)
+		}
+		at = i
 	}
 }

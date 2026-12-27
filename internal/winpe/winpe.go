@@ -137,6 +137,12 @@ func Cmd(s Settings) string {
 	// A PC that the firmware's own boot manager started over the network leaves a record of that in the registry, and Windows 11 Setup then starts in "WDS mode"
 	// (Windows Deployment Services client), which Microsoft has blocked for Windows 11 ("WdsClient: There was a problem initializing WDS Mode"). Without the record
 	// Setup starts as it does from a DVD.
+	// That record holds the server's reply to the network start, a DHCP packet: the address of the card the PC started through is read from it first. Windows may use another card (a
+	// dock, a card it has no driver for), and without a menu nothing else says which PC this is (gola-bootlace#109).
+	raw(`set REPLY=`)
+	raw(`set STARTED=`)
+	raw(`for /f "tokens=2,*" %%a in ('reg query HKLM\SYSTEM\CurrentControlSet\Control\PXE /v BootServerReply 2^>nul ^| find "REG_BINARY"') do set REPLY=%%b`)
+	raw(`if defined REPLY call :started`)
 	line(`reg delete HKLM\SYSTEM\CurrentControlSet\Control\PXE /f > nul 2>&1`)
 	for _, name := range s.Bypass {
 		line(`reg add HKLM\SYSTEM\Setup\LabConfig /v %s /t REG_DWORD /d 1 /f > nul 2>&1`, name)
@@ -152,6 +158,7 @@ func Cmd(s Settings) string {
 	if s.PC != "" {
 		line(`call :answer %s`, s.PC)
 	}
+	raw(`call :answer %STARTED%`)
 	raw(`for /f "tokens=1,* delims=:" %%a in ('ipconfig /all ^| find "-"') do call :answer %%b`)
 	raw(`if defined UNATTEND goto haveanswer`)
 	raw(`if exist Z:\@ID@\autounattend.xml set UNATTEND=Z:\@ID@\autounattend.xml`)
@@ -160,6 +167,10 @@ func Cmd(s Settings) string {
 	line(`%%SystemDrive%%\sources\setup.exe %%OPTIONS%%`)
 	line(":end")
 	raw(`goto :eof`)
+	// the hardware address in a DHCP packet: 6 bytes from byte 28 on, two digits each
+	raw(`:started`)
+	raw(`set STARTED=%REPLY:~56,2%-%REPLY:~58,2%-%REPLY:~60,2%-%REPLY:~62,2%-%REPLY:~64,2%-%REPLY:~66,2%`)
+	raw(`exit /b 0`)
 	raw(`:answer`)
 	raw(`if "%~1"=="" exit /b 0`)
 	raw(`set cand=%~1`)
