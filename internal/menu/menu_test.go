@@ -14,7 +14,7 @@ func TestEveryEntryGetsAnItemAndASectionThatFailsToTheMessage(t *testing.T) {
 	for _, want := range []string{
 		"#!ipxe\n", "menu Gola Bootlace\n", "item e0-ubuntu-24-04-desktop Ubuntu 24.04 Desktop\n", "item e1-windows-11 Windows 11\n",
 		":e0-ubuntu-24-04-desktop\nkernel http://s/k || goto failed\nboot || goto failed\ngoto failed\n",
-		":failed\n", "choose --default ${menu-default} selected || goto shell\n", ":shell\nshell\n",
+		":failed\n", "choose --default ${menu-default} selected || goto again\n", ":shell\nshell\n",
 	} {
 		if !strings.Contains(script, want) {
 			t.Errorf("the script lacks %q:\n%s", want, script)
@@ -196,5 +196,29 @@ func TestThePageButtonThatWasPressedStaysHighlightedInTheSameDirection(t *testin
 	}
 	if got := ScriptWith("x", entries, Options{Default: -1, Next: "http://x/menu?page=2", Pages: 2, Page: 1}); !strings.Contains(got, "set menu-default local\n") {
 		t.Errorf("the first page, not reached with a button, keeps the PC's default:\n%.200s", got)
+	}
+}
+
+// TestEscGoesBack: the Esc key ends in the menu before this page, never at a bare prompt, and the shell says how to leave it (#106).
+func TestEscGoesBack(t *testing.T) {
+	entries := []Entry{{Name: "a.iso", Commands: []string{"boot"}}}
+	for name, c := range map[string]struct {
+		o    Options
+		want []string
+	}{
+		"the menu with a countdown": {Options{Timeout: 20, Again: "http://s/menu?p=1"}, []string{
+			"choose --default ${menu-default} --timeout 20000 selected || goto again\n", ":again\nchain --replace http://s/menu?p=1 || goto shell\n",
+			":shell\necho " + shellHint + "\nshell\ngoto again\n"}},
+		"the other ways": {Options{Again: "http://s/menu?p=1", Back: "http://s/menu?p=2"}, []string{
+			"choose --default ${menu-default} selected || goto back\n", ":back\nchain --replace http://s/menu?p=2 || goto shell\n"}},
+		"without an address of the menu": {Options{}, []string{
+			"choose --default ${menu-default} selected || goto again\n", ":again\nshell\n", ":shell\nshell\n"}},
+	} {
+		script := ScriptWith("t", entries, c.o)
+		for _, want := range c.want {
+			if !strings.Contains(script, want) {
+				t.Errorf("%s: %q is missing in\n%s", name, want, script)
+			}
+		}
 	}
 }

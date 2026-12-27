@@ -309,11 +309,11 @@ func ScriptWith(title string, entries []Entry, o Options) string {
 	}
 	items(o.Ascii)
 	b.WriteString(":choose\n")
+	timeout := ""
 	if o.Timeout > 0 {
-		fmt.Fprintf(&b, "choose --default ${menu-default} --timeout %d selected || goto shell\n", o.Timeout*1000)
-	} else {
-		b.WriteString("choose --default ${menu-default} selected || goto shell\n")
+		timeout = fmt.Sprintf("--timeout %d ", o.Timeout*1000)
 	}
+	fmt.Fprintf(&b, "choose --default ${menu-default} %sselected || goto %s\n", timeout, onEsc(o))
 	b.WriteString("goto ${selected}\n\n")
 	for i, e := range entries {
 		fmt.Fprintf(&b, ":%s\n", label(e.Name, i))
@@ -344,8 +344,25 @@ func ScriptWith(title string, entries []Entry, o Options) string {
 	if o.Local != "" {
 		b.WriteString(replaceWith + "--timeout 3000 " + o.Local + " ||\n")
 	}
-	b.WriteString("echo " + Leaving + "\n" + toDisk + "\n:reboot\nreboot\n\n:shell\nshell\n")
+	b.WriteString("echo " + Leaving + "\n" + toDisk + "\n:reboot\nreboot\n\n:shell\n")
+	if o.Again != "" {
+		b.WriteString("echo " + shellHint + "\nshell\ngoto again\n")
+	} else {
+		b.WriteString("shell\n")
+	}
 	return b.String()
+}
+
+// shellHint is said above the prompt of the iPXE shell, which by itself shows no way out.
+const shellHint = "Type exit to go back to the menu, or reboot to restart this PC."
+
+// onEsc is the label the Esc key goes to: one page back from the other ways to start an ISO, else the menu again, which then waits without a countdown. (A person who presses Esc
+// wants out of a list, not a command prompt.)
+func onEsc(o Options) string {
+	if o.Back != "" {
+		return "back"
+	}
+	return "again"
 }
 
 // Direct is the script for a PC that a rule sends straight to one entry: no menu, the entry's commands, and the same way out when they fail.
