@@ -351,3 +351,16 @@ test('a missing password and a plain password of an answer file are both pointed
   assert.match(f.run('answerNote({plain:[],unfinished:[17]})'), /password is still missing<\/b> \(line 17\)/);
   assert.match(f.run('answerNote({plain:["line 3: rootpw"],unfinished:[]})'), /plain text<\/b> \(line 3: rootpw\)/);
 });
+test('the ISOs page offers the answer file for every ISO whose installer reads one, Windows too (#112)', async () => {
+ const f=fixture(), table={}, find=f.context.document.querySelector;
+ f.context.document.querySelector=s=>s==='#isotable'?table:find(s);
+ const iso=(id,family)=>({id,name:id+'.iso',title:id,original:id,family,method:'recognised',size:1});
+ const data={isos:[iso('win','Windows setup'),iso('deb','Debian installer'),iso('tiny','Tiny Core')],answers:[{id:'a1',name:'Office',kind:'unattend'}],kinds:[],answerKinds:[],defaultAction:'local'};
+ const work=f.run('guard(pageISOs)()');
+ for(let n=0;n<f.pending.length;n++){f.pending[n].resolve({ok:true,status:200,json:async()=>data});await new Promise(r=>setImmediate(r));}
+ await work;
+ assert.match(table.innerHTML,/data-answer="win"/);
+ assert.match(table.innerHTML,/data-answer="deb"/);
+ assert.doesNotMatch(table.innerHTML,/data-answer="tiny"/);
+ assert.doesNotMatch(table.innerHTML,/data-args="win"/,'a Windows ISO has no kernel arguments');
+});
