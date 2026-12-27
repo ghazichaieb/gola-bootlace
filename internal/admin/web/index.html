@@ -779,8 +779,8 @@ const FOLDER_ICON = `<svg class="ficon" viewBox="0 0 24 24" aria-hidden="true" f
 const DISC_ICON = `<svg class="ficon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg>`;
 const libUI = { query: "", results: null, more: false, timer: null }; // the search box of the Library page and what it found
 
-/** How many ISOs and images a folder holds, in words ("empty" when none). */
-function countText(n) { return n ? `${n} ${n === 1 ? "ISO or image" : "ISOs or images"}` : "empty"; }
+/** What a folder of the library holds, in words: its ISOs and images, "no ISOs" when it only holds other files (drivers), "empty" when nothing at all. */
+function folderText(e) { return e.count ? `${e.count} ${e.count === 1 ? "ISO or image" : "ISOs or images"}` : e.empty ? "empty" : "no ISOs"; }
 
 /** The folder part of a path of the library ("linux/deb/a.iso" is "linux/deb", a file at the top is ""). */
 function folderOf(path) { const i = path.lastIndexOf("/"); return i < 0 ? "" : path.slice(0, i); }
@@ -800,12 +800,12 @@ function upHTML(d) { return d.hasParent ? folderLink(d.parent, "&#8593; Up", "bt
 
 /** One line of a folder: a folder opens on click and says how many ISOs it holds; an ISO or image shows its size, date and checksum. */
 function entryRowHTML(e, hashing) {
-  const name = e.dir ? `<span class="fname">${FOLDER_ICON}${folderLink(e.path, esc(e.name))} <span class="badge${e.count ? "" : " warn"}">${countText(e.count)}</span></span>`
+  const name = e.dir ? `<span class="fname">${FOLDER_ICON}${folderLink(e.path, esc(e.name))} <span class="badge${e.empty ? " warn" : ""}">${folderText(e)}</span></span>`
     : `<span class="fname${e.managed ? "" : " muted"}">${e.managed ? DISC_ICON : ""}${esc(e.name)}</span>`;
   const sum = e.dir || !e.managed ? "" : e.sha256 ? `<span class="mono small" title="SHA-256 ${esc(e.sha256)}">${esc(e.sha256.slice(0, 12))}</span>` : `<span class="muted small">${hashing && hashing.file === e.path ? "checking " + Math.round(100 * hashing.done / Math.max(1, hashing.total)) + " %" : "to be checked"}</span>`;
   const src = e.source ? `<div class="muted small" title="${esc(e.source)}">from ${esc(new URL(e.source).host)}</div>` : "";
   const dir = e.dir ? 1 : 0, p = esc(e.path);
-  const act = e.dir || e.managed ? `<button class="btn small" data-ren="${p}" data-dir="${dir}" aria-label="Rename ${esc(e.name)}">Rename</button> <button class="btn small" data-mv="${p}" data-dir="${dir}" aria-label="Move ${esc(e.name)} to another folder">Move</button>${e.dir && e.count ? "" : ` <button class="btn small danger" data-del="${p}" data-dir="${dir}" aria-label="Delete ${esc(e.name)}">Delete</button>`}` : `<span class="muted small">not an ISO or image</span>`;
+  const act = e.dir || e.managed ? `<button class="btn small" data-ren="${p}" data-dir="${dir}" aria-label="Rename ${esc(e.name)}">Rename</button> <button class="btn small" data-mv="${p}" data-dir="${dir}" aria-label="Move ${esc(e.name)} to another folder">Move</button>${e.dir && !e.empty ? "" : ` <button class="btn small danger" data-del="${p}" data-dir="${dir}" aria-label="Delete ${esc(e.name)}">Delete</button>`}` : `<span class="muted small">not an ISO or image</span>`;
   return `<tr><td data-l="Name">${name}${e.inUse ? ` <span class="badge warn">in use</span>` : ""}${src}</td><td class="hide-s" data-l="Size">${e.dir ? "" : bytes(e.size)}</td><td class="hide-s" data-l="Changed">${when(e.mod)}</td><td class="hide-s" data-l="Checksum">${sum}</td><td data-l="">${act}</td></tr>`;
 }
 

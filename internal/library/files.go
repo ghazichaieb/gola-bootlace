@@ -311,6 +311,16 @@ func (l *Library) CountManaged(rel string) (n int, err error) {
 	return n, err
 }
 
+// IsEmpty says whether the folder rel has nothing at all in it, which is when Delete would remove it. A folder that cannot be read is not called empty.
+func (l *Library) IsEmpty(rel string) bool {
+	_, p, err := l.abs(rel)
+	if err != nil {
+		return false
+	}
+	items, err := os.ReadDir(p)
+	return err == nil && len(items) == 0
+}
+
 // Folders lists every folder of the library as a path, in walk order (for choosing where to move a file).
 func (l *Library) Folders() (out []string, err error) {
 	err = l.Walk("", func(e Entry) {

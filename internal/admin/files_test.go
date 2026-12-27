@@ -263,14 +263,18 @@ func TestFolderViewCountsSearchAndMove(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(dir, "empty"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	counts := map[string]float64{}
+	write(t, filepath.Join(dir, "drivers", "all", "card.inf"), "x")
+	counts, empty := map[string]float64{}, map[string]bool{}
 	_, out := r.do("GET", "/api/library/files", nil, nil)
 	for _, e := range out["entries"].([]any) {
 		m := e.(map[string]any)
-		counts[m["name"].(string)] = m["count"].(float64)
+		counts[m["name"].(string)], empty[m["name"].(string)] = m["count"].(float64), m["empty"].(bool)
 	}
 	if counts["linux"] != 2 || counts["empty"] != 0 || counts["R&D 'new'"] != 1 {
 		t.Fatalf("counts of the folders: %v", counts)
+	}
+	if !empty["empty"] || empty["linux"] || empty["drivers"] || empty["top.iso"] {
+		t.Fatalf("the folders called empty: %v", empty)
 	}
 	if _, out = r.do("GET", "/api/library/files?path=linux", nil, nil); out["path"] != "linux" || out["parent"] != "" || out["hasParent"] != true || len(out["entries"].([]any)) != 2 {
 		t.Fatalf("one folder only: %v", out)
@@ -292,7 +296,7 @@ func TestFolderViewCountsSearchAndMove(t *testing.T) {
 	if _, out = r.do("GET", "/api/library/search?q=", nil, nil); len(out["results"].([]any)) != 0 {
 		t.Fatalf("an empty search: %v", out)
 	}
-	if _, out = r.do("GET", "/api/library/folders", nil, nil); len(out["folders"].([]any)) != 4 {
+	if _, out = r.do("GET", "/api/library/folders", nil, nil); len(out["folders"].([]any)) != 6 {
 		t.Fatalf("folders: %v", out)
 	}
 	if code, _ := r.do("POST", "/api/library/rename", map[string]any{"from": "top.iso", "to": "linux/top.iso"}, nil); code != 200 {

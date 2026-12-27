@@ -339,6 +339,17 @@ func TestWalkCountsSearchesAndListsFolders(t *testing.T) {
 	if _, err := l.CountManaged("../x"); err == nil {
 		t.Error("counted outside the library")
 	}
+	if err := os.Mkdir(filepath.Join(dir, "a", "nothing"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for rel, want := range map[string]bool{"a/nothing": true, "empty": false, "linux/deb": false, "nope": false, "../x": false} {
+		if l.IsEmpty(rel) != want {
+			t.Errorf("IsEmpty(%q) = %v, want %v", rel, !want, want)
+		}
+	}
+	if err := os.Remove(filepath.Join(dir, "a", "nothing")); err != nil {
+		t.Fatal(err)
+	}
 	folders, err := l.Folders()
 	if err != nil || strings.Join(folders, ",") != "a,a/b,a/b/c,a/b/c/d,a/b/c/d/e,empty,linux,linux/deb" {
 		t.Errorf("Folders() = %v, %v", folders, err)

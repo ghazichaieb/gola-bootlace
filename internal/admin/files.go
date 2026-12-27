@@ -24,6 +24,7 @@ type fileView struct {
 	Source string `json:"source,omitempty"`
 	InUse  bool   `json:"inUse"` // a PC is using it right now
 	Count  int    `json:"count"` // for a folder: the ISOs and images in it, at any depth
+	Empty  bool   `json:"empty"` // for a folder: nothing at all is in it, so it can be deleted
 }
 
 func (a *Admin) libraryError(w http.ResponseWriter, err error) {
@@ -59,7 +60,8 @@ func (a *Admin) filesList(w http.ResponseWriter, r *http.Request) {
 	for _, e := range entries {
 		v := fileView{Entry: e, InUse: a.o.Backend.InUse(e.Path)}
 		if e.Dir {
-			v.Count, _ = a.o.Library.CountManaged(e.Path) // (a folder that cannot be read counts as empty)
+			v.Count, _ = a.o.Library.CountManaged(e.Path) // (a folder that cannot be read counts as one without ISOs)
+			v.Empty = a.o.Library.IsEmpty(e.Path)
 		}
 		if idx != nil && e.Managed {
 			if rec, ok := idx.Get(e.Path); ok {

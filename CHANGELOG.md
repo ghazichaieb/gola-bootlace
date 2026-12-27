@@ -5,6 +5,8 @@ program is not yet in its final form and any release may change how it is set up
 
 ## Unreleased
 
+- **Library: a folder with other files, such as drivers, is no longer called empty (#117)**, and *Delete* is only offered for a folder with nothing in it. The server never deleted such a folder.
+
 ## 0.6.0 - 2026-12-27
 
 - **Windows without questions, for one PC or for every PC that starts an ISO (#99, #100, #112).** The Windows template is back in the Linux builds and leads to a local account instead of a Microsoft one (#114), and the choice *Unattended install* is now on Windows ISOs too. An empty file is refused, and a password still missing from a template is pointed out.

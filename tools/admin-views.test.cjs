@@ -226,7 +226,7 @@ test('PCs page: a rule can name one entry of an ISO\'s own boot menu', () => {
   assert.doesNotMatch(f.run('actionOptions("menu")'), /boot menu/, 'an ISO without entries adds no group');
 });
 
-const dirEntry = (name, path, count) => ({ name, path, dir: true, count, managed: false, size: 0, mod: '2026-01-01T00:00:00Z', inUse: false });
+const dirEntry = (name, path, count, empty = !count) => ({ name, path, dir: true, count, empty, managed: false, size: 0, mod: '2026-01-01T00:00:00Z', inUse: false });
 const isoEntry = (name, path) => ({ name, path, dir: false, count: 0, managed: true, size: 5 * 2 ** 20, mod: '2026-01-01T00:00:00Z', inUse: false, sha256: 'a'.repeat(64) });
 const call = (f, expr, data) => { f.context.__d = data; return f.run(expr); };
 
@@ -272,16 +272,17 @@ test('the breadcrumb is Library / folder / subfolder: every part but the last is
 });
 test('the library list shows the folder\'s folders first, with a count and an icon, then its ISOs only', () => {
   const f = fixture();
-  const d = { path: 'linux', parent: '', hasParent: true, entries: [dirEntry('deb', 'linux/deb', 2), dirEntry('<b>new</b>', 'linux/<b>new</b>', 0), dirEntry('one', 'linux/one', 1), isoEntry('ubuntu.iso', 'linux/ubuntu.iso')] };
+  const d = { path: 'linux', parent: '', hasParent: true, entries: [dirEntry('deb', 'linux/deb', 2), dirEntry('<b>new</b>', 'linux/<b>new</b>', 0), dirEntry('one', 'linux/one', 1), dirEntry('drivers', 'linux/drivers', 0, false), isoEntry('ubuntu.iso', 'linux/ubuntu.iso')] };
   const html = call(f, 'libraryTableHTML(__d, null)', d);
   assert.match(html, /<svg class="ficon"[^>]*aria-hidden="true"/);
   assert.match(html, /data-open="linux\/deb">deb<\/a> <span class="badge">2 ISOs or images<\/span>/);
   assert.match(html, /<span class="badge">1 ISO or image<\/span>/);
   assert.match(html, /<span class="badge warn">empty<\/span>/);
+  assert.match(html, /data-open="linux\/drivers">drivers<\/a> <span class="badge">no ISOs<\/span>/, 'a folder with other files is not called empty');
   assert.ok(html.indexOf('deb</a>') < html.indexOf('ubuntu.iso'), 'folders come first');
   assert.doesNotMatch(html, /<b>new/, 'a folder name is escaped');
   assert.match(html, /data-open="linux\/&lt;b&gt;new&lt;\/b&gt;"/);
-  assert.equal((html.match(/data-del=/g) || []).length, 2, 'a folder with ISOs in it is not offered for deletion');
+  assert.equal((html.match(/data-del=/g) || []).length, 2, 'only a folder with nothing in it is offered for deletion');
   assert.match(html, /data-mv="linux\/ubuntu\.iso"/);
   assert.match(html, /data-ren="linux\/deb"/);
   assert.doesNotMatch(html, /href=[^>]*ubuntu/, 'an ISO is not a link');
