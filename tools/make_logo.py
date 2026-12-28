@@ -12,6 +12,7 @@ Writes into branding/:
   bootlace-mark-NNN.png        the mark at several sizes
   bootlace-logo.png / -dark.png  the full logo (transparent background)
   bootlace.ico                 the mark as a Windows icon / favicon
+and the two copies the program carries inside: internal/admin/web/mark.svg (web interface) and internal/gfx/logo.png (behind the boot menu)
 
 PNG files are drawn with Microsoft Edge in headless mode (part of Windows); nothing else has to be installed except `pip install fonttools brotli pillow`.
 The font file is not stored in this repository: pass --font <path to Geist-Variable.woff2>."""
@@ -20,6 +21,7 @@ from __future__ import annotations
 import argparse
 import math
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -35,7 +37,7 @@ OUT = ROOT / 'branding'
 SOURCE = OUT / 'source' / 'GolaLogo.svg'          # the Gola logo as Gola Services supplied it: the GOLA lettering is taken from it untouched
 EDGE = Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
 
-RED, OUTLINE = '#bf2126', '#231f20'          # the Gola red and its dark outline
+RED, OUTLINE = '#c10016', '#231f20'          # Gola Red (Pantone 3517 C) and its dark outline
 TILE, TILE_EDGE = '#1f2124', '#33373c'
 METAL, HOLE = '#e8eaed', '#14161a'
 INK = '#1f2124'                              # text on light backgrounds
@@ -167,6 +169,8 @@ def main() -> None:
     sizes = [16, 32, 48, 64, 128, 256]
     base = render(sized(mark, 256, 256), 256, 256)
     base.save(OUT / 'bootlace.ico', sizes=[(s, s) for s in sizes])
+    shutil.copyfile(OUT / 'bootlace-mark.svg', ROOT / 'internal/admin/web/mark.svg')
+    shutil.copyfile(OUT / 'bootlace-logo-dark.png', ROOT / 'internal/gfx/logo.png')
     print('wrote', ', '.join(sorted(p.name for p in OUT.iterdir())))
 
 
