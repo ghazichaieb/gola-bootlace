@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/ipxesafe"
+	"github.com/gola-services/gola-bootlace/internal/ipxesafe"
 )
 
 // Entry is one line of the menu: a name to show and the iPXE commands that boot it.

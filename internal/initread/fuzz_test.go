@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // FuzzInitramfs feeds mutated start-up disks (cpio inside gzip, xz, zstd or bzip2) to the reader that looks inside the ISO's initramfs to find out what the ISO is made of.

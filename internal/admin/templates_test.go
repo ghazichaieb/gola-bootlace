@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/config"
 )
 
 // The templates are what a person starts from: they take a password HASH (a file is readable by anyone on the network, so a plain password must not be what they invite), and the

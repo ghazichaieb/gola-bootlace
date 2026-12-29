@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // memFile and memTree are an ISO held in memory.

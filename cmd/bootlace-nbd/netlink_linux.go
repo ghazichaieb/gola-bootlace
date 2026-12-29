@@ -16,7 +16,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/nbd"
+	"github.com/gola-services/gola-bootlace/internal/nbd"
 )
 
 // generic netlink and the nbd family (linux/genetlink.h, linux/nbd-netlink.h)

@@ -6,7 +6,7 @@ source "$_cs_boot" 2>/dev/null || source <(curl -fsSL "${COMMUNITY_SCRIPTS_CORE_
 # Copyright (c) 2021-2026 community-scripts ORG
 # Author: ghazichaieb
 # License: MIT | https://github.com/community-scripts/ProxmoxVE/raw/main/LICENSE
-# Source: https://github.com/ghazichaieb/gola-bootlace
+# Source: https://github.com/gola-services/gola-bootlace
 
 APP="Gola Bootlace"
 var_tags="${var_tags:-network;pxe;installer}"
@@ -30,12 +30,12 @@ function update_script() {
     msg_error "No ${APP} Installation Found!"
     exit
   fi
-  if check_for_gh_release "bootlace" "ghazichaieb/gola-bootlace"; then
+  if check_for_gh_release "bootlace" "gola-services/gola-bootlace"; then
     msg_info "Stopping Service"
     systemctl stop bootlace
     msg_ok "Stopped Service"
 
-    CLEAN_INSTALL=1 fetch_and_deploy_gh_release "bootlace" "ghazichaieb/gola-bootlace" "prebuild" "latest" "/opt/bootlace" "bootlace-*-linux-$(dpkg --print-architecture).tar.gz"
+    CLEAN_INSTALL=1 fetch_and_deploy_gh_release "bootlace" "gola-services/gola-bootlace" "prebuild" "latest" "/opt/bootlace" "bootlace-*-linux-$(dpkg --print-architecture).tar.gz"
 
     msg_info "Starting Service"
     systemctl start bootlace

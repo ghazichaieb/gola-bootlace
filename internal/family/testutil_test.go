@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
 )
 
 // fake is a tree made of file names. Nothing in it can be opened: the archives that read files are tested on the real ISOs (real_test.go).

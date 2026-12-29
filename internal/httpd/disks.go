@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/diskimg"
-	"github.com/ghazichaieb/gola-bootlace/internal/family"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/menu"
+	"github.com/gola-services/gola-bootlace/internal/diskimg"
+	"github.com/gola-services/gola-bootlace/internal/family"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/menu"
 )
 
 // diskState is how far a disk image is (an image that is not compressed is ready at once); it never starts unpacking.

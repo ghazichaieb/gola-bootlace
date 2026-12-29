@@ -20,7 +20,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/nbd"
+	"github.com/gola-services/gola-bootlace/internal/nbd"
 )
 
 // the ioctls of the kernel's nbd driver (linux/nbd.h): _IO(0xab, n)

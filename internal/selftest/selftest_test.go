@@ -11,8 +11,8 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/smbshare"
-	tftpd "github.com/ghazichaieb/gola-bootlace/internal/tftp"
+	"github.com/gola-services/gola-bootlace/internal/smbshare"
+	tftpd "github.com/gola-services/gola-bootlace/internal/tftp"
 )
 
 func port(t *testing.T, addr string) int {

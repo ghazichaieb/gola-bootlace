@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // archDir is where archiso keeps the boot files.

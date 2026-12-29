@@ -13,9 +13,9 @@ import (
 	"path"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/assets"
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/assets"
+	"github.com/gola-services/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/isos"
 )
 
 // grubConfig is what GRUB reads: one entry, started at once.

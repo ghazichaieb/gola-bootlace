@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/config"
 )
 
 // The kernel stops reading its parameters at a "--" (Linux Mint's boot menu entries have one): words that follow are handed to init. Arguments a person adds

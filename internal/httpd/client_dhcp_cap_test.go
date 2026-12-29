@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/config"
 )
 
 // The DHCP listener adds PCs to the list too: a flood of requests with made-up MAC addresses must neither grow the list past its bound nor push out a configured PC.

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/isos"
 )
 
 // hold marks an ISO (by its name in the library) as in use until the returned function is called.

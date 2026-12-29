@@ -12,7 +12,7 @@ description: |
   installer ISOs from one folder, with a web interface. Answers next to the network's own
   DHCP server (proxy mode), so the router needs no change.
 vendor: Gola Services SUARL
-homepage: https://github.com/ghazichaieb/gola-bootlace
+homepage: https://github.com/gola-services/gola-bootlace
 license: GPL-3.0-or-later
 recommends:
   - wimtools

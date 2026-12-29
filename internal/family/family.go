@@ -13,10 +13,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/debinst"
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
-	"github.com/ghazichaieb/gola-bootlace/internal/ipxesafe"
+	"github.com/gola-services/gola-bootlace/internal/debinst"
+	"github.com/gola-services/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/ipxesafe"
 )
 
 // Tree is the files of one ISO, or of one partition of a disk image.

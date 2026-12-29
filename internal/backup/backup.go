@@ -12,7 +12,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/config"
 )
 
 // FormatVersion is the version of the file layout. A file with a higher number was made by a newer program and is refused rather than half applied.

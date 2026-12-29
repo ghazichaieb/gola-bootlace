@@ -6,9 +6,9 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/access"
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/access"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 func (a *Admin) libraryInfo(w http.ResponseWriter, _ *http.Request) {

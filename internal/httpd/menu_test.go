@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/dhcp"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/dhcp"
+	"github.com/gola-services/gola-bootlace/internal/isos"
 )
 
 // managed makes a server with two ISO files and a settings file.

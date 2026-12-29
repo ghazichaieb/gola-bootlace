@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // nicDrivers reads the common network card drivers, and what they need, for the kernel of that version from the system image at the path in the ISO's own files. With no

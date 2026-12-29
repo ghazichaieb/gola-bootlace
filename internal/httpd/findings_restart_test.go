@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/isos"
 )
 
 // A small ISO 9660 tree, built here instead of checking in a distribution image.

@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 func cacheEntry(t *testing.T, dir, name string, size int, age time.Duration) string {

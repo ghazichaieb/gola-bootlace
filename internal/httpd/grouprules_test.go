@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/config"
 )
 
 func groupServer(t *testing.T, mutate func(*config.Config)) *httptest.Server {

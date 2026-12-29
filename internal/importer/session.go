@@ -20,7 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 // Session is an upload that has been started.

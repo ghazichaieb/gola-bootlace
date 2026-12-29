@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/menu"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/menu"
 )
 
 // Debian's installer asks for the network card before it can fetch the file (gola-bootlace#111): the card is on the kernel line, unless the ISO or the PC names one.

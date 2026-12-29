@@ -1,6 +1,6 @@
 [Unit]
 Description=Gola Bootlace network boot server
-Documentation=https://github.com/ghazichaieb/gola-bootlace
+Documentation=https://github.com/gola-services/gola-bootlace
 After=network-online.target
 Wants=network-online.target
 

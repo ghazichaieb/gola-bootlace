@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/ipxesafe"
+	"github.com/gola-services/gola-bootlace/internal/ipxesafe"
 )
 
 // What an ISO holds (the names of its folders, the arguments of its own boot menu) must not be able to start another iPXE command: a start is `kernel`, `initrd` and `boot`, whatever the ISO

@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/isos"
 )
 
 // withLibrary logs in and chooses a new folder as the library; it returns the folder.

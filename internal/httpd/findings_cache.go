@@ -9,9 +9,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/family"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/version"
+	"github.com/gola-services/gola-bootlace/internal/family"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/version"
 )
 
 const maxFindingsFile = (1 << 20) + (16 << 10)

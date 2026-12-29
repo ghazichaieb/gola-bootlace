@@ -10,13 +10,13 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/assets"
-	"github.com/ghazichaieb/gola-bootlace/internal/debinst"
-	"github.com/ghazichaieb/gola-bootlace/internal/family"
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
-	"github.com/ghazichaieb/gola-bootlace/internal/iscsi"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/nbd"
+	"github.com/gola-services/gola-bootlace/internal/assets"
+	"github.com/gola-services/gola-bootlace/internal/debinst"
+	"github.com/gola-services/gola-bootlace/internal/family"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/iscsi"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/nbd"
 )
 
 // familyURLs says where the web server offers an ISO.

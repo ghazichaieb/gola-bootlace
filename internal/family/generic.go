@@ -9,8 +9,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/bootcfg"
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/bootcfg"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // maxLooked is how many different start-up disks of an ISO are looked into (a menu often starts the same one in several ways).

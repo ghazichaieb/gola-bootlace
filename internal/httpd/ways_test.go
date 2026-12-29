@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/family"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/menu"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/family"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/menu"
 )
 
 func waysISO(id, title string, ways ...family.Way) entryInfo {

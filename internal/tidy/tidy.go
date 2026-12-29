@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 // PartAge is how long a partial file must have been left alone before it is removed: an upload or a download that is going on keeps writing to its file.

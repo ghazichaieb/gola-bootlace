@@ -12,8 +12,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 // DefaultLocalCache is how much the container's own cache folder may hold when nothing else is set.

@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/access"
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/menu"
+	"github.com/gola-services/gola-bootlace/internal/access"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/menu"
 )
 
 // answerPath is where an installer finds the file of a PC: /answers/<file id>/<MAC with dashes>/<name>. The id is not guessable and the file is only given while it is attached to

@@ -1,8 +1,8 @@
 package admin
 
 import (
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/httpd"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/httpd"
 	"testing"
 )
 

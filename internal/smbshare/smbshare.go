@@ -21,8 +21,8 @@ import (
 	"github.com/sonroyaalmerol/go-smb-server/smb/server"
 	"github.com/sonroyaalmerol/go-smb-server/smb/vfs"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/isos"
 )
 
 // ShareName is the name of the one share.

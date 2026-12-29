@@ -10,8 +10,8 @@ import (
 	"github.com/klauspost/compress/zstd"
 	"github.com/ulikunitz/xz"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // archive is a small initramfs: a start-up script, a few modules of one kernel and an ORDER file.

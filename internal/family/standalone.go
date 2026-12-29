@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // Tiny Core (Core, without the graphical parts): a 20 MB kernel and a small initramfs that holds the whole system, so nothing is read from the ISO afterwards.

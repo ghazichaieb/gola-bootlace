@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 // isoBytes is a small file that looks like an ISO to Sniff.

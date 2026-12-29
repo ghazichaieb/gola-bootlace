@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 // Result is what one folder measured. Speeds are in MB (10^6 bytes) a second.

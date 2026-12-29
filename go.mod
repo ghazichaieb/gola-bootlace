@@ -1,4 +1,4 @@
-module github.com/ghazichaieb/gola-bootlace
+module github.com/gola-services/gola-bootlace
 
 go 1.27.3
 

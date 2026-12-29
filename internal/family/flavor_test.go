@@ -3,7 +3,7 @@ package family
 import (
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // listing is what an initramfs has: the names of its files and of its modules.

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/config"
 )
 
 // answerTemplates are starting points, one per kind. Each one erases a disk: the first lines of every file say so, and the passwords in them have to be changed.

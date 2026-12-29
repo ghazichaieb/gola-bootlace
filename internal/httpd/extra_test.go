@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/isos"
 )
 
 func TestTheExtraArchiveIsOfferedWithOnlyTheIscsiServerOn(t *testing.T) {

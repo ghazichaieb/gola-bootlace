@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/backup"
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/backup"
+	"github.com/gola-services/gola-bootlace/internal/config"
 )
 
 func TestAnIsoPasswordIsStoredAsAHashAndKeptOutOfBackupsWithoutSecrets(t *testing.T) {

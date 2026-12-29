@@ -16,7 +16,7 @@ by default; the library (the ISOs) is a folder in the container (`/srv/bootlace/
 files. Run it as root on the Proxmox host, in a terminal:
 
 ```
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/ghazichaieb/gola-bootlace/main/tools/proxmox/bootlace-lxc.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/gola-services/gola-bootlace/main/tools/proxmox/bootlace-lxc.sh)"
 ```
 
 **The questions** (press Enter to take the answer in brackets): the container's number and name, the network bridge, a fixed address or DHCP, cores, memory, **where the ISOs are kept**,

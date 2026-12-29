@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/backup"
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/dhcp"
-	"github.com/ghazichaieb/gola-bootlace/internal/httpd"
+	"github.com/gola-services/gola-bootlace/internal/backup"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/dhcp"
+	"github.com/gola-services/gola-bootlace/internal/httpd"
 )
 
 // ownFolder is a folder for the own-key way with the shim and the second stage in it.

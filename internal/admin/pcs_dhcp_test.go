@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/access"
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/dhcp"
-	"github.com/ghazichaieb/gola-bootlace/internal/httpd"
-	"github.com/ghazichaieb/gola-bootlace/internal/importer"
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
-	"github.com/ghazichaieb/gola-bootlace/internal/logbuf"
-	"github.com/ghazichaieb/gola-bootlace/internal/service"
+	"github.com/gola-services/gola-bootlace/internal/access"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/dhcp"
+	"github.com/gola-services/gola-bootlace/internal/httpd"
+	"github.com/gola-services/gola-bootlace/internal/importer"
+	"github.com/gola-services/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/logbuf"
+	"github.com/gola-services/gola-bootlace/internal/service"
 )
 
 // realRig is the web interface on top of the real server (not the fake backend of newRig) and the real DHCP answer, wired as cmd/bootlace wires them.

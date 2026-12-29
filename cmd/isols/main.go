@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/disc"
 )
 
 func main() {

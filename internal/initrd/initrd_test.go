@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 func TestTheArchiveIsInTheFormatTheKernelReads(t *testing.T) {

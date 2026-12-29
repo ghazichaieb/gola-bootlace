@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"path"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // File is one entry of an archive.

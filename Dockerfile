@@ -11,7 +11,7 @@ COPY third_party ./third_party
 RUN go mod download
 COPY . .
 ARG VERSION=0.0.0-dev
-RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/ghazichaieb/gola-bootlace/internal/version.Version=${VERSION}" -o /out/bootlace ./cmd/bootlace
+RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/gola-services/gola-bootlace/internal/version.Version=${VERSION}" -o /out/bootlace ./cmd/bootlace
 
 FROM alpine:3.22
 # wimlib-imagex starts Windows with UEFI Secure Boot on (it puts two files into a copy of the ISO's boot.wim)
@@ -33,8 +33,8 @@ HEALTHCHECK --interval=30s --timeout=6s --start-period=15s --retries=3 CMD ["boo
 LABEL org.opencontainers.image.title="Gola Bootlace" \
       org.opencontainers.image.description="Network boot server: start Windows and Linux installers from ISO files over the network" \
       org.opencontainers.image.url="https://gola.tn" \
-      org.opencontainers.image.documentation="https://github.com/ghazichaieb/gola-bootlace/blob/main/docs/docker.md" \
-      org.opencontainers.image.source="https://github.com/ghazichaieb/gola-bootlace" \
+      org.opencontainers.image.documentation="https://github.com/gola-services/gola-bootlace/blob/main/docs/docker.md" \
+      org.opencontainers.image.source="https://github.com/gola-services/gola-bootlace" \
       org.opencontainers.image.licenses="GPL-3.0-or-later" \
       org.opencontainers.image.vendor="Gola Services SUARL"
 

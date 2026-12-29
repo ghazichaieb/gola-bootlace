@@ -4,7 +4,7 @@
 // Copyright (c) 2026 Gola Services SUARL. Licensed under GPL-3.0-or-later; see LICENSE and ADDITIONAL-TERMS.md.
 package family
 
-import "github.com/ghazichaieb/gola-bootlace/internal/initread"
+import "github.com/gola-services/gola-bootlace/internal/initread"
 
 // flavor is the make of a start-up disk.
 type flavor string

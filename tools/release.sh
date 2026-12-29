@@ -102,5 +102,5 @@ opts=""
 for t in $tags; do opts="$opts -t $image:$t"; done
 echo "version $VERSION. To publish it (not done by this script):"
 echo "  git push origin v$VERSION"
-echo "  gh release create v$VERSION dist/bootlace-* dist/SHA256SUMS dist/SHA256SUMS.sig --repo ghazichaieb/gola-bootlace --title \"Gola Bootlace $VERSION\" --notes-file <the section of CHANGELOG.md>"
+echo "  gh release create v$VERSION dist/bootlace-* dist/SHA256SUMS dist/SHA256SUMS.sig --repo gola-services/gola-bootlace --title \"Gola Bootlace $VERSION\" --notes-file <the section of CHANGELOG.md>"
 echo "  docker buildx build --platform linux/amd64,linux/arm64 --build-arg VERSION=$VERSION$opts --push ."

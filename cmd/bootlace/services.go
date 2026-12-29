@@ -11,13 +11,13 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/assets"
-	"github.com/ghazichaieb/gola-bootlace/internal/dhcp"
-	"github.com/ghazichaieb/gola-bootlace/internal/httpd"
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
-	"github.com/ghazichaieb/gola-bootlace/internal/service"
-	"github.com/ghazichaieb/gola-bootlace/internal/smbshare"
-	"github.com/ghazichaieb/gola-bootlace/internal/tftp"
+	"github.com/gola-services/gola-bootlace/internal/assets"
+	"github.com/gola-services/gola-bootlace/internal/dhcp"
+	"github.com/gola-services/gola-bootlace/internal/httpd"
+	"github.com/gola-services/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/service"
+	"github.com/gola-services/gola-bootlace/internal/smbshare"
+	"github.com/gola-services/gola-bootlace/internal/tftp"
 )
 
 // serverPlan is what the services need to know to start.

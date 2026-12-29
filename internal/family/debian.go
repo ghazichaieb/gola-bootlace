@@ -12,9 +12,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/debinst"
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/debinst"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/initread"
 )
 
 // Ubuntu and its flavours (casper).

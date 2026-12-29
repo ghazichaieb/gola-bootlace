@@ -4,7 +4,7 @@
 #
 # Run it as root on the Proxmox host, in a terminal:
 #
-#     bash -c "$(curl -fsSL https://raw.githubusercontent.com/ghazichaieb/gola-bootlace/main/tools/proxmox/bootlace-lxc.sh)"
+#     bash -c "$(curl -fsSL https://raw.githubusercontent.com/gola-services/gola-bootlace/main/tools/proxmox/bootlace-lxc.sh)"
 #
 # It asks a few questions (container, network, and where the ISOs are kept) and every question has a default: press Enter to take it. Nothing is asked when it is
 # not run in a terminal, or with BOOTLACE_YES=1: the defaults, and the values given as environment variables, are used. Every answer can be given as a variable:
@@ -22,12 +22,12 @@
 #     share: SHARE_KIND smb|nfs, SHARE_SERVER, SHARE_PATH (smb: the share's name; nfs: the export's path), SHARE_USER and SHARE_DOMAIN (smb, when it needs a login)
 #   ROOTFS_STORAGE, TEMPLATE_STORAGE   storages for the container's disk and the template (the first that fit)
 #   BOOTLACE_VERSION  a version such as 0.1.0          (latest)
-#   BOOTLACE_REPO     the GitHub repository            (ghazichaieb/gola-bootlace)
+#   BOOTLACE_REPO     the GitHub repository            (gola-services/gola-bootlace)
 #   BOOTLACE_FILE     a release archive (.tar.gz) or a program file on this host, installed instead of a download (for a test build)
 #   BOOTLACE_ARGS     more options for "bootlace serve" (none; see "bootlace serve -h", and every option can also be a BOOTLACE_<NAME> variable)
 set -Eeuo pipefail
 
-: "${BOOTLACE_REPO:=ghazichaieb/gola-bootlace}"
+: "${BOOTLACE_REPO:=gola-services/gola-bootlace}"
 : "${BOOTLACE_VERSION:=latest}"
 : "${BOOTLACE_FILE:=}"
 : "${BOOTLACE_ARGS:=}"
@@ -588,6 +588,6 @@ esac
 cat <<DONE
 
 On the PC to install: start it from the network (PXE, usually F8 or F12 for the boot menu) and choose an ISO in the menu. Secure Boot can stay on for most PCs; for one that
-refuses, see https://github.com/ghazichaieb/gola-bootlace/blob/main/docs/secure-boot.md. Bootlace answers PCs that ask to network-boot and leaves your DHCP server alone. Nothing outside the local network is answered.
+refuses, see https://github.com/gola-services/gola-bootlace/blob/main/docs/secure-boot.md. Bootlace answers PCs that ask to network-boot and leaves your DHCP server alone. Nothing outside the local network is answered.
 DONE
 [ "$CT_IP" != dhcp ] || echo "Note: the container's address came from DHCP. Give it a fixed address (CT_IP=...) or a reservation in your router."

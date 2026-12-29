@@ -5,10 +5,10 @@ package disc
 import (
 	"io"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/fat"
-	"github.com/ghazichaieb/gola-bootlace/internal/iso9660"
-	"github.com/ghazichaieb/gola-bootlace/internal/partition"
-	"github.com/ghazichaieb/gola-bootlace/internal/udf"
+	"github.com/gola-services/gola-bootlace/internal/fat"
+	"github.com/gola-services/gola-bootlace/internal/iso9660"
+	"github.com/gola-services/gola-bootlace/internal/partition"
+	"github.com/gola-services/gola-bootlace/internal/udf"
 )
 
 // File is an open file of a disc.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/disc"
 )
 
 // knownIsos is what each ISO that has been tested on a PC is recognised as, by the start of its file name. They are real files, so this runs only when

@@ -16,5 +16,5 @@ fi
 out=dist/bootlace-$os-$arch
 [ "$os" = windows ] && out=$out.exe
 mkdir -p dist
-GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/ghazichaieb/gola-bootlace/internal/version.Version=$VERSION" -o "$out" ./cmd/bootlace
+GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/gola-services/gola-bootlace/internal/version.Version=$VERSION" -o "$out" ./cmd/bootlace
 echo "$out  (version $VERSION)"

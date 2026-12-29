@@ -23,9 +23,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/family"
-	"github.com/ghazichaieb/gola-bootlace/internal/secureboot"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/family"
+	"github.com/gola-services/gola-bootlace/internal/secureboot"
 )
 
 // SecureBoot is what the program was started with: the options and the environment. They win over what the web interface saved, and the web interface shows them as such.

@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
-	"github.com/ghazichaieb/gola-bootlace/internal/handoff"
+	"github.com/gola-services/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/handoff"
 )
 
 // loaderConf is the ISO's own loader.conf with the lines added that make FreeBSD load the ISO into memory as a disk and start from it.

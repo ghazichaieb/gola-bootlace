@@ -1,6 +1,6 @@
 # Gola Bootlace
 
-A network boot server for ISO files: put Windows and Linux installers in a folder and install them on any PC over the network, without USB sticks. Made by [Gola Services](https://gola.tn). Source and full documentation: <https://github.com/ghazichaieb/gola-bootlace>.
+A network boot server for ISO files: put Windows and Linux installers in a folder and install them on any PC over the network, without USB sticks. Made by [Gola Services](https://gola.tn). Source and full documentation: <https://github.com/gola-services/gola-bootlace>.
 
 ## Quick start (Linux host)
 

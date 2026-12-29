@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/version"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/version"
 )
 
 func TestFindingsDiskCacheIsBoundedVersionedAndInvalidated(t *testing.T) {

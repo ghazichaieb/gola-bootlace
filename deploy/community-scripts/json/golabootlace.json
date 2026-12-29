@@ -7,10 +7,10 @@
   "updateable": true,
   "privileged": false,
   "interface_port": 8080,
-  "documentation": "https://github.com/ghazichaieb/gola-bootlace#readme",
+  "documentation": "https://github.com/gola-services/gola-bootlace#readme",
   "website": "https://gola.tn",
-  "repository": "https://github.com/ghazichaieb/gola-bootlace",
-  "logo": "https://cdn.jsdelivr.net/gh/ghazichaieb/gola-bootlace@main/branding/bootlace-mark.svg",
+  "repository": "https://github.com/gola-services/gola-bootlace",
+  "logo": "https://cdn.jsdelivr.net/gh/gola-services/gola-bootlace@main/branding/bootlace-mark.svg",
   "description": "Gola Bootlace is a network boot (PXE) server for ISO files. Put Windows, Linux and rescue ISOs in one folder and any PC on the network can start and install them from its boot menu, without a USB stick. It works next to your own DHCP server, with a web interface to upload ISOs, give each PC a rule and watch what happens.",
   "install_methods": [
     {

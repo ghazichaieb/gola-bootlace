@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/dhcp"
+	"github.com/gola-services/gola-bootlace/internal/dhcp"
 )
 
 func freeUDP(t *testing.T) string {

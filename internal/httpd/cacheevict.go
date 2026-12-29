@@ -9,8 +9,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 // recentlyUsed is how long an entry is left alone after it was last used: a PC may be about to read it (a copy of boot.wim is read by the boot manager some time after the

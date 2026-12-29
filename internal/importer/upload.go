@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 // UploadRequest is what the browser says about a file before and while it sends it.

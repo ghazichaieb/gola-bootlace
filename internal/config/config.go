@@ -20,9 +20,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/ipxesafe"
+	"github.com/gola-services/gola-bootlace/internal/ipxesafe"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/access"
+	"github.com/gola-services/gola-bootlace/internal/access"
 )
 
 // Rule says where one PC goes when it starts from the network.

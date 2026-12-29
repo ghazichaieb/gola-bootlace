@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/access"
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/dhcp"
+	"github.com/gola-services/gola-bootlace/internal/access"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/dhcp"
 )
 
 // Client is one PC that asked for a menu. iPXE sends what it knows about itself with the request.

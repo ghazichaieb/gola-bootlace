@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/ipxesafe"
+	"github.com/gola-services/gola-bootlace/internal/ipxesafe"
 )
 
 func TestExtraKernelArgumentsFromAnOldSettingsFileCannotChainCommands(t *testing.T) {

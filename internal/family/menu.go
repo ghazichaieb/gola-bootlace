@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/bootcfg"
+	"github.com/gola-services/gola-bootlace/internal/bootcfg"
 )
 
 // menuEntry is a choice of the ISO's boot menu whose kernel and start-up disk are in the files of a volume.

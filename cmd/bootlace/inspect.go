@@ -8,8 +8,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
-	"github.com/ghazichaieb/gola-bootlace/internal/family"
+	"github.com/gola-services/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/family"
 )
 
 // inspect opens each ISO named on the command line and says what the server finds: the top level of its file system and the way it would be started.

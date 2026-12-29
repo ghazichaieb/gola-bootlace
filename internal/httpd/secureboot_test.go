@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/secureboot"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/secureboot"
 )
 
 // sbFolder is a folder as the own-key way wants it: a shim and the second stage (what they hold does not matter here).

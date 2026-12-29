@@ -41,7 +41,7 @@ You get:
 
 ### Using it, step by step
 
-1. **Get the program** (`bootlace`, one file): download it for Linux or Windows from the [Releases page](https://github.com/ghazichaieb/gola-bootlace/releases) (the releases are signed: [docs/verifying.md](docs/verifying.md)), use the Proxmox script or Docker image below, or build it as described in [For developers](#for-developers).
+1. **Get the program** (`bootlace`, one file): download it for Linux or Windows from the [Releases page](https://github.com/gola-services/gola-bootlace/releases) (the releases are signed: [docs/verifying.md](docs/verifying.md)), use the Proxmox script or Docker image below, or build it as described in [For developers](#for-developers).
 2. **Make a folder** for the ISOs and copy them in. It becomes the **library**: Bootlace needs to read *and* write it (it adds a hidden `.bootlace` folder), and you can choose another folder later in the web interface. You can also add ISOs from the web interface (**Library**): upload them, or give a web address and the server downloads the file itself, checks it and keeps it. (ISOs can be in sub-folders. `.iso` files, disk images `.img`, and packed ones such as `.iso.xz` or `.zip` are all accepted.)
 3. **Start it** on the server:
    ```
@@ -71,7 +71,7 @@ What each one needs in memory and disk: [docs/requirements.md](docs/requirements
 **1. A Proxmox container (the easiest if you have Proxmox).** On the Proxmox host, in a terminal as root:
 
 ```
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/ghazichaieb/gola-bootlace/main/tools/proxmox/bootlace-lxc.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/gola-services/gola-bootlace/main/tools/proxmox/bootlace-lxc.sh)"
 ```
 
 It asks a few questions (container number, network, and where the ISOs are kept: inside the container, a folder of the host, or a network share), makes a small Debian container,
@@ -96,7 +96,7 @@ Then `docker compose up -d`, and a few seconds later `docker compose logs bootla
 `environment:` part as `BOOTLACE_<NAME>` (for example `BOOTLACE_IP`); to update, `docker compose pull && docker compose up -d`. Details: [docs/docker.md](docs/docker.md).
 
 **3. Linux, as a service (a PC, a mini PC, a Raspberry Pi, a virtual machine).** The simplest way on Debian, Ubuntu, Raspberry Pi OS and Proxmox hosts is the package: download
-`bootlace-<version>-linux-amd64.deb` (or `arm64`) from the [Releases page](https://github.com/ghazichaieb/gola-bootlace/releases) and `apt install ./bootlace-*.deb`
+`bootlace-<version>-linux-amd64.deb` (or `arm64`) from the [Releases page](https://github.com/gola-services/gola-bootlace/releases) and `apt install ./bootlace-*.deb`
 (`dnf install ./bootlace-*.rpm` on Fedora and RHEL). It installs the program, a systemd service that it starts, the folder `/srv/library` for your ISOs, and `/etc/default/bootlace` for the settings (kept when you
 upgrade); `journalctl -u bootlace | grep -i password` shows the password. The `.rpm` was installed and run under systemd in a Fedora 44 container (install, start, remove, upgrade with an edited settings file); it recommends `wimlib-utils` (the Debian package recommends `wimtools`). A host firewall such as firewalld can keep PCs out depending on its zone: the ports are 8080/tcp (web), 445/tcp, 3260/tcp, 10809/tcp, and 67/udp, 69/udp and 4011/udp (not covered by the package, and not tested against a real firewalld). Or install it by hand from the archive: download `bootlace-<version>-linux-amd64.tar.gz` (or `arm64`),
 then, as root (Debian or Ubuntu shown; install `wimtools` with your system's package manager otherwise):
@@ -142,7 +142,7 @@ In all four, check it from a PC: restart it, choose **boot from network**, and t
 Some newer PCs and servers have no PXE but have **HTTP Boot** (a UEFI feature: *Boot from HTTP* or *UEFI HTTP(S) Boot* in the firmware's boot menu; some need "Network stack" and "HTTP boot" switched on in the setup first).
 Bootlace answers them like any PXE PC: its proxy DHCP tells the firmware to load `http://<server>:8080/ipxe/ipxe.efi`, which then starts the same menu. The network's own DHCP server still gives the PC its address, so no router
 change is needed. It works for x64 UEFI PCs; BIOS and ARM64 PCs are not answered. With UEFI Secure Boot on it gets the same signed files as over PXE ([docs/secure-boot.md](docs/secure-boot.md)). The answer has been checked on the wire,
-**not yet on real firmware**: if your PC does not take it, a note with the PC's model and what its boot menu says is welcome on [#19](https://github.com/ghazichaieb/gola-bootlace/issues/19).
+**not yet on real firmware**: if your PC does not take it, a note with the PC's model and what its boot menu says is welcome on [#19](https://github.com/gola-services/gola-bootlace/issues/19).
 
 ### Good to know
 

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/httpd"
+	"github.com/gola-services/gola-bootlace/internal/httpd"
 )
 
 func TestTheHistoryOfEveryPcCanBeDownloadedAsCsvWithoutFormulas(t *testing.T) {

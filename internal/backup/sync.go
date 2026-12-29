@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 // FileName is the copy of the settings next to the library: <library>/.bootlace/settings.json. It never holds the secrets, because the library may be on a NAS that others can read.

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
 )
 
 func TestAnArchRelativeStartsFromItsOwnKernelNotTheLongTermOne(t *testing.T) {

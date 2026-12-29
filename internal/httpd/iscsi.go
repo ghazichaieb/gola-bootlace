@@ -9,8 +9,8 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/iscsi"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/iscsi"
+	"github.com/gola-services/gola-bootlace/internal/isos"
 )
 
 // iscsiURL is the address iPXE's sanboot takes for an ISO, or empty when the iSCSI server is off.

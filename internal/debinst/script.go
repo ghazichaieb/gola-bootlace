@@ -5,7 +5,7 @@ package debinst
 import (
 	"fmt"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
 )
 
 // udhcpcScript is what the start-up disk's udhcpc (busybox) runs when it has an address: this start-up disk has no ifconfig, so the address and the route are set with ip.

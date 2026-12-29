@@ -22,10 +22,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
-	"github.com/ghazichaieb/gola-bootlace/internal/initrd"
-	"github.com/ghazichaieb/gola-bootlace/internal/initread"
-	"github.com/ghazichaieb/gola-bootlace/internal/udeb"
+	"github.com/gola-services/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/initrd"
+	"github.com/gola-services/gola-bootlace/internal/initread"
+	"github.com/gola-services/gola-bootlace/internal/udeb"
 )
 
 // Tree is the ISO's files.

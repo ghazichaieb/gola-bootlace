@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/winpe"
+	"github.com/gola-services/gola-bootlace/internal/winpe"
 )
 
 // driverFolder is one folder of the drivers folder: "all" (every Windows ISO) or the name of an ISO file without its extension.

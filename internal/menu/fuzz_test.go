@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/ipxesafe"
+	"github.com/gola-services/gola-bootlace/internal/ipxesafe"
 )
 
 // chainWords counts the words of the script that iPXE takes as the end of a command (a separate && || or ;), splitting a line the way iPXE does: at a space, a tab, a vertical tab,

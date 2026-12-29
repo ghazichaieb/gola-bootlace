@@ -1,8 +1,8 @@
 package httpd
 
 import (
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/family"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/family"
 	"strings"
 	"testing"
 )

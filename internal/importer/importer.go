@@ -27,8 +27,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
-	"github.com/ghazichaieb/gola-bootlace/internal/version"
+	"github.com/gola-services/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/version"
 )
 
 // Request is what the person fills in.

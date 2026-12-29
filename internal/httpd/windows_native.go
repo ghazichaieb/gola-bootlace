@@ -18,12 +18,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/config"
-	"github.com/ghazichaieb/gola-bootlace/internal/disc"
-	"github.com/ghazichaieb/gola-bootlace/internal/handoff"
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/smbshare"
-	"github.com/ghazichaieb/gola-bootlace/internal/winpe"
+	"github.com/gola-services/gola-bootlace/internal/config"
+	"github.com/gola-services/gola-bootlace/internal/disc"
+	"github.com/gola-services/gola-bootlace/internal/handoff"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/smbshare"
+	"github.com/gola-services/gola-bootlace/internal/winpe"
 )
 
 // windowsName turns what the boot manager asks for into the path of the file inside the ISO: it asks with backslashes and in any case, and the media's

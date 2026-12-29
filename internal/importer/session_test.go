@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 func TestAnUploadContinuesFromWhereTheServerHasItAfterABreak(t *testing.T) {

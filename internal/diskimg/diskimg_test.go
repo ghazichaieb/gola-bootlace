@@ -13,8 +13,8 @@ import (
 
 	"github.com/ulikunitz/xz"
 
-	"github.com/ghazichaieb/gola-bootlace/internal/isos"
-	"github.com/ghazichaieb/gola-bootlace/internal/library"
+	"github.com/gola-services/gola-bootlace/internal/isos"
+	"github.com/gola-services/gola-bootlace/internal/library"
 )
 
 func TestUnpackingChecksSpaceBeforeWriting(t *testing.T) {
