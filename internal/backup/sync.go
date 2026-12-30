@@ -33,7 +33,8 @@ type Sync struct {
 	Version string
 	Logf    func(format string, args ...any)
 
-	mu sync.Mutex
+	mu   sync.Mutex
+	told string // what logOnce wrote last, "" when there is nothing to tell
 }
 
 type savedFile struct {
@@ -46,6 +47,14 @@ type savedFile struct {
 func (s *Sync) logf(format string, args ...any) {
 	if s.Logf != nil {
 		s.Logf(format, args...)
+	}
+}
+
+// logOnce logs something that stays true until somebody acts on it, once and not again at every check: `what` names the state, and another state is logged again.
+func (s *Sync) logOnce(what, line string) {
+	if s.told != what {
+		s.told = what
+		s.logf("settings: %s", line)
 	}
 }
 
@@ -163,17 +172,19 @@ func (s *Sync) Check() {
 	switch {
 	case errors.Is(err, os.ErrNotExist):
 	case err != nil:
-		s.logf("settings: %v", err)
+		s.logOnce(err.Error(), err.Error())
 		return
 	case fingerprint(f.Settings) == fingerprint(cur):
+		s.told = ""
 		if cur.LibrarySync != fingerprint(cur) {
 			_ = s.Store.UpdateQuiet(func(c *config.Config) error { c.LibrarySync = fingerprint(cur); return nil })
 		}
 		return
 	case cur.LibrarySync != fingerprint(f.Settings):
-		s.logf("settings: the library holds a copy of the settings that is not this container's: restore it or keep these settings (Server page)")
+		s.logOnce(fingerprint(f.Settings), "the library holds a copy of the settings that is not this server's: restore it or keep these settings (Server page)")
 		return
 	}
+	s.told = ""
 	if err := s.write(path, cur); err != nil {
 		s.logf("settings: cannot write the copy in the library: %v", err)
 	}

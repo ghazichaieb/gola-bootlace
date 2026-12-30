@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -263,5 +264,41 @@ func TestABackupWithoutSecretsLeavesTheAnswerFilesAlone(t *testing.T) {
 	}
 	if n := CountsOf(current, 0).Answers; n != 1 {
 		t.Fatalf("%d answer files counted", n)
+	}
+}
+
+// A server that starts with the library of another one says once that the settings there are not its own, not again at every change (#119).
+func TestAForeignCopyIsToldOnceAndAgainWhenItIsAnotherOne(t *testing.T) {
+	lib := newLib(t)
+	foreign := func(timeout int) {
+		other := sample()
+		other.MenuTimeout = timeout
+		if err := (&Sync{Store: newStore(t, other), Lib: lib, Version: "0.1.5"}).Keep(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var told []string
+	s := &Sync{Store: newStore(t, config.Config{MenuTimeout: 7}), Lib: lib, Version: "0.1.5", Logf: func(f string, a ...any) { told = append(told, fmt.Sprintf(f, a...)) }}
+	foreign(11)
+	for range 3 {
+		s.Check()
+	}
+	if len(told) != 1 || !strings.Contains(told[0], "not this server's") {
+		t.Fatalf("three checks of the same copy: %q", told)
+	}
+	foreign(12)
+	s.Check()
+	s.Check()
+	if len(told) != 2 {
+		t.Fatalf("another copy is told once more: %q", told)
+	}
+	if err := s.Keep(); err != nil {
+		t.Fatal(err)
+	}
+	s.Check()
+	foreign(12)
+	s.Check()
+	if len(told) != 3 {
+		t.Fatalf("the same copy after these settings were kept is news again: %q", told)
 	}
 }

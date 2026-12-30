@@ -1,11 +1,11 @@
 # Project status
 
-Kept short on purpose. Last checked against the code, `git log` and the issues on 2026-12-27 (release 0.6.0). The history is in
+Kept short on purpose. Last checked against the code, `git log` and the issues on 2026-12-30 (release 0.6.1). The history is in
 [CHANGELOG.md](../CHANGELOG.md); the reasoning is in [architecture.md](architecture.md); what was tested is in [compatibility.md](compatibility.md).
 
 ## Where things stand
 
-- **Latest release:** 0.6.0 (2026-12-27): installing without questions for Windows too, library folders with a search, rules that start one entry of an ISO's menu, own-disk start on every UEFI PC, Secure Boot for the HTTP boot entry and for the other ways to start an ISO, and the faults found while every step of the user guide was tried in the program (#98 to #116). It contains the pre-releases 0.5.2-rc.1 to rc.3.
+- **Latest release:** 0.6.1 (2026-12-30): the logo in Gola Red, and three small faults (#117 to #119). The one before, 0.6.0 (2026-12-27), brought installing without questions for Windows too, library folders with a search, rules that start one entry of an ISO's menu, own-disk start on every UEFI PC, Secure Boot for the HTTP boot entry and for the other ways to start an ISO, and the faults found while every step of the user guide was tried in the program (#98 to #116). It contains the pre-releases 0.5.2-rc.1 to rc.3.
 - **Known limit:** the ASUS ExpertBook B3405CCA refuses the shim: its key database holds only the Windows CA, neither Microsoft third-party UEFI CA, so no shim can pass on it (see compatibility.md, #10, #79). It gets Windows through the `native:` rule.
 - **Not yet done:** a measurement of the start of Windows over TFTP on a real PC (#77), and `-offer-delay` on the PCs with a Realtek chip (#51). A release is made by the maintainer only (see CONTRIBUTING.md).
 - **Branches:** `main` is the only line that matters. `sb10` is the Secure Boot prototype of 0.5.0-rc.1, kept for reference, not to be merged.
