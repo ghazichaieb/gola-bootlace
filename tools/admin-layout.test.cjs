@@ -37,7 +37,7 @@ test('the menu preview sizes its letters by the picture, not by the window, and 
 });
 
 test('the box of an answer file wraps long lines and leaves room for the buttons (#87)', () => {
-  assert.match(html, /<textarea id="ac"[^>]*white-space:pre-wrap;max-height:42vh"/);
+  assert.match(html, /<textarea id="ac"[^>]*white-space:pre-wrap;max-height:min\(42vh,calc\(100vh - 520px\)\);min-height:120px"/);
 });
 
 /** The colour tokens of a block of the stylesheet that starts at `marker`, as {name: "#rrggbb"}. */

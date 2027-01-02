@@ -1206,6 +1206,10 @@ function answerNote(f) {
   return (plain.length ? `<p class="bad"><b>This file holds a password in plain text</b> (${esc(plain.join("; "))}). An installer cannot log in, so any computer of the network that asks for the file reads the password. Put a hash there instead, or use the file only on a network you trust.</p>` : "") +
     (left.length ? `<p class="bad"><b>The password is still missing</b> (line ${esc(left.join(", "))}). Nobody could log in to the PC after the installation. Put a password hash there; the first lines of the file say how to make one.</p>` : "");
 }
+// answerMaker is what to say about a program that makes a file of this kind: Gola NTLoom writes the Windows one from choices in a window
+function answerMaker(kind) {
+  return kind !== "unattend" ? "" : `<a href="https://gola.tn/tools/ntloom" target="_blank" rel="noopener">Gola NTLoom</a> can make this file for you: choose what you want on its <b>Unattended</b> page, then <b>Save as autounattend.xml...</b> on its <b>Answer file</b> page, and paste the text below.`;
+}
 function kindLabel(id) { const k = (state.answerKinds || []).find(x => x.id === id); return k ? k.label : id; }
 function answerOptions(sel, first, withNone) {
   return `<option value=""${!sel ? " selected" : ""}>${esc(first)}</option>` + (withNone ? `<option value="none"${sel === "none" ? " selected" : ""}>No answer file for this PC</option>` : "") +
@@ -1255,13 +1259,14 @@ async function editAnswer(id, done) {
   if (id) { cur = await api("/api/answers/" + encodeURIComponent(id)); masked = !!cur.masked; }
   const m = modal(`<h2>${id ? "Answer file" : "New answer file"}</h2>
     <div class="field"><label for="an">Name</label><input type="text" id="an" maxlength="80" value="${esc(cur.name)}" placeholder="Lab PCs, Debian" autocomplete="off"></div>
-    <div class="field"><label for="ak">Kind</label><select id="ak">${kinds.map(k => `<option value="${esc(k.id)}"${k.id === cur.kind ? " selected" : ""}>${esc(k.label)}: ${esc(k.hint)}</option>`).join("")}</select></div>
+    <div class="field"><label for="ak">Kind</label><select id="ak">${kinds.map(k => `<option value="${esc(k.id)}"${k.id === cur.kind ? " selected" : ""}>${esc(k.label)}: ${esc(k.hint)}</option>`).join("")}</select><p class="hint" id="am">${answerMaker(cur.kind)}</p></div>
     <div class="row small" style="gap:14px;margin:6px 0"><button class="btn small" id="at" type="button">Fill in a template for this kind</button>${masked ? '<label class="row small" style="margin:0;font-weight:500"><input type="checkbox" id="ar"> Show the passwords</label>' : ""}</div>
-    <div class="field"><label for="ac">The file</label><textarea id="ac" rows="20" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;max-height:42vh">${esc(cur.content)}</textarea></div>
+    <div class="field"><label for="ac">The file</label><textarea id="ac" rows="20" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;max-height:min(42vh,calc(100vh - 520px));min-height:120px">${esc(cur.content)}</textarea></div>
     <p class="err" id="ae" role="alert"></p>
     <div class="row" style="justify-content:flex-end"><button class="btn" id="acn">Cancel</button><button class="btn primary" id="asv">Save</button></div>`);
   const q = s => m.el.querySelector(s);
   q("#acn").onclick = m.close;
+  q("#ak").onchange = () => { q("#am").innerHTML = answerMaker(q("#ak").value); };
   q("#at").onclick = busy(q("#at"), async () => {
     q("#ae").textContent = "";
     try {

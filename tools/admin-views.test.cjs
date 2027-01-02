@@ -352,6 +352,14 @@ test('a missing password and a plain password of an answer file are both pointed
   assert.match(f.run('answerNote({plain:[],unfinished:[17]})'), /password is still missing<\/b> \(line 17\)/);
   assert.match(f.run('answerNote({plain:["line 3: rootpw"],unfinished:[]})'), /plain text<\/b> \(line 3: rootpw\)/);
 });
+test('the Windows kind of answer file, and no other, says that Gola NTLoom can make it', () => {
+  const f = fixture();
+  assert.match(f.run('answerMaker("unattend")'), /href="https:\/\/gola\.tn\/tools\/ntloom"[^>]*rel="noopener"/);
+  for (const kind of ['preseed', 'autoinstall', 'kickstart', 'autoyast']) assert.equal(f.run(`answerMaker("${kind}")`), '');
+  const editor = f.run('editAnswer.toString()');
+  assert.match(editor, /id="am">\$\{answerMaker\(cur\.kind\)\}/, 'shown when the window opens');
+  assert.match(editor, /q\("#ak"\)\.onchange = .*answerMaker\(q\("#ak"\)\.value\)/, 'follows the chosen kind');
+});
 test('the ISOs page offers the answer file for every ISO whose installer reads one, Windows too (#112)', async () => {
  const f=fixture(), table={}, find=f.context.document.querySelector;
  f.context.document.querySelector=s=>s==='#isotable'?table:find(s);

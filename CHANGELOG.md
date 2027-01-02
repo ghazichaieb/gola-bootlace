@@ -3,6 +3,10 @@
 All notable changes are listed here, newest first. The version numbers follow [Semantic Versioning](https://semver.org): while the first number is 0, the
 program is not yet in its final form and any release may change how it is set up. See "Versioning" in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Unreleased
+
+- **The window of a Windows answer file says that Gola NTLoom can make the file (#121).** It is written there from choices in a window, and its text is pasted into Bootlace. On a small screen the Save button of that window stays in sight.
+
 ## 0.6.1 - 2026-12-30
 
 - **Library: a folder with other files, such as drivers, is no longer called empty (#117)**, and *Delete* is only offered for a folder with nothing in it. The server never deleted such a folder.

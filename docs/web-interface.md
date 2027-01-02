@@ -136,6 +136,9 @@ openSUSE's AutoYaST. "New answer file" starts from a template for the kind; each
   with a file attached got it through the share, Setup ran without a question (disk partitioned, edition chosen, account made, computer name `SHOP-PC-7` from the name given on the PCs page, first-logon
   command ran). Two things the run showed: Windows reads the folder that holds a file before it copies it, so the share shows the folders `_bootlace` and `_bootlace\<MAC>` too; and the set-up image of
   Windows has no `curl`, `getmac`, `wmic`, `powershell`, `certutil` or `findstr`, which is why the file travels over the share.
+  **[Gola NTLoom](https://gola.tn/tools/ntloom) can make this file** (a separate Gola Services program for Windows, with a license of its own): make the choices on its *Unattended* page, then
+  *Save as autounattend.xml...* on its *Answer file* page, and paste the text into a new answer file here. To give each PC the name it has on the PCs page, replace the `*` in
+  `<ComputerName>*</ComputerName>` by `{{computername}}`. The file carries the answers of Setup, not the apps, drivers and updates: those are in the ISO that NTLoom builds, which Bootlace serves like any other.
 
 ## Windows Setup options
 
